@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Compress JPG, PNG and WebP images online for free. Reduce image file size directly in your browser.">
+<title>Free Image Compressor - SmartTools Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#172554}
+header{background:#0756c9;color:white;padding:18px 20px}
+header a{color:white;text-decoration:none;font-size:22px;font-weight:bold}
+main{max-width:760px;margin:35px auto;padding:20px}
+.card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #17345b12}
+h1{text-align:center;font-size:30px;margin:5px 0 12px}
+.intro{text-align:center;color:#64748b;line-height:1.6}
+.upload{display:block;margin:25px 0;padding:35px 15px;text-align:center;border:2px dashed #80a9e8;border-radius:12px;background:#f5f9ff;cursor:pointer}
+.upload strong{display:block;color:#0756c9;font-size:18px;margin-bottom:8px}
+input[type=file]{display:none}
+label{display:block;font-weight:bold;margin:18px 0 8px}
+select,input[type=range]{width:100%;margin-top:8px}
+select{padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:white}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#0756c9;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:20px}
+button:disabled{opacity:.5;cursor:not-allowed}
+#preview{display:none;width:100%;max-height:300px;object-fit:contain;margin:15px auto;border-radius:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.stat{background:#f1f6ff;padding:15px;border-radius:10px;text-align:center}
+.stat span{display:block;color:#64748b;font-size:13px;margin-bottom:7px}
+.stat strong{font-size:18px;overflow-wrap:anywhere}
+#result{display:none;margin-top:20px;padding:15px;background:#ecfdf5;border-radius:10px;color:#166534;text-align:center}
+.note{font-size:13px;color:#64748b;line-height:1.6;margin-top:20px}
+footer{text-align:center;color:#64748b;padding:25px}
+</style>
+</head>
+<body>
+<header><a href="index.html">SmartTools Hub</a></header>
+
+<main>
+<div class="card">
+<h1>Image Compressor</h1>
+<p class="intro">Compress your images online for free. Reduce image size quickly and easily.</p>
+
+<label class="upload" for="imageInput">
+<strong>Choose an Image</strong>
+<span>Tap here to upload JPG, PNG or WebP</span>
+</label>
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+
+<img id="preview" alt="Selected image preview">
+
+<div id="originalInfo" class="stats" style="display:none">
+<div class="stat">
+<span>Original Size</span>
+<strong id="originalSize">-</strong>
+</div>
+<div class="stat">
+<span>Image Dimensions</span>
+<strong id="dimensions">-</strong>
+</div>
+</div>
+
+<label for="format">Output Format</label>
+<select id="format">
+<option value="image/webp">WebP (Recommended)</option>
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+</select>
+
+<label for="quality">Compression Quality: <span id="qualityValue">75%</span></label>
+<input type="range" id="quality" min="10" max="100" value="75">
+
+<button id="compressBtn" disabled>Compress Image</button>
+
+<div id="result">
+<strong id="resultTitle">Image Compressed!</strong>
+<div class="stats">
+<div class="stat">
+<span>New Size</span>
+<strong id="newSize">-</strong>
+</div>
+<div class="stat">
+<span>Size Reduced</span>
+<strong id="saved">-</strong>
+</div>
+</div>
+<button id="downloadBtn">Download Compressed Image</button>
+</div>
+
+<p class="note">
+Your images are processed directly in your browser. They are not uploaded to our server. PNG quality settings may not affect PNG compression.
+</p>
+</div>
+</main>
+
+<footer>© 2026 SmartTools Hub. All rights reserved.</footer>
+
+<script>
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const quality = document.getElementById("quality");
+const qualityValue = document.getElementById("qualityValue");
+const format = document.getElementById("format");
+const compressBtn = document.getElementById("compressBtn");
+const result = document.getElementById("result");
+const downloadBtn = document.getElementById("downloadBtn");
+
+let selectedImage = null;
+let compressedBlob = null;
+let downloadUrl = null;
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("Please select a JPG, PNG or WebP image.");
+    imageInput.value = "";
+    return;
+  }
+
+  selectedImage = file;
+  result.style.display = "none";
+  compressBtn.disabled = true;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    preview.src = reader.result;
+    preview.style.display = "block";
+
+    preview.onload = () => {
+      document.getElementById("originalSize").textContent = formatSize(file.size);
+      document.getElementById("dimensions").textContent =
+        preview.naturalWidth + " × " + preview.naturalHeight;
+
+      document.getElementById("originalInfo").style.display = "grid";
+      compressBtn.disabled = false;
+    };
+
+    preview.onerror = () => alert("Could not read this image.");
+  };
+
+  reader.readAsDataURL(file);
+});
+
+quality.addEventListener("input", () => {
+  qualityValue.textContent = quality.value + "%";
+});
+
+compressBtn.addEventListener("click", () => {
+  if (!selectedImage) return;
+
+  compressBtn.disabled = true;
+  compressBtn.textContent = "Compressing...";
+
+  const image = new Image();
+
+  image.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+
+    const outputType = format.value;
+    const imageQuality = Number(quality.value) / 100;
+
+    canvas.toBlob(blob => {
+      compressBtn.disabled = false;
+      compressBtn.textContent = "Compress Image";
+
+      if (!blob) {
+        alert("Compression failed. Please try another image.");
+        return;
+      }
+
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+
+      compressedBlob = blob;
+      downloadUrl = URL.createObjectURL(blob);
+
+      const savedBytes = selectedImage.size - blob.size;
+      const percentage = Math.max(0, (savedBytes / selectedImage.size) * 100);
+
+      document.getElementById("newSize").textContent = formatSize(blob.size);
+      document.getElementById("saved").textContent =
+        savedBytes > 0 ? percentage.toFixed(1) + "%" : "No reduction";
+
+      document.getElementById("resultTitle").textContent =
+        savedBytes > 0 ? "Image Compressed Successfully!" :
+        "Image converted successfully. The file is not smaller.";
+
+      result.style.display = "block";
+    }, outputType, imageQuality);
+  };
+
+  image.onerror = () => {
+    compressBtn.disabled = false;
+    compressBtn.textContent = "Compress Image";
+    alert("Unable to open this image.");
+  };
+
+  image.src = URL.createObjectURL(selectedImage);
+});
+
+downloadBtn.addEventListener("click", () => {
+  if (!compressedBlob || !downloadUrl) return;
+
+  const extension = format.value.split("/")[1];
+  const link = document.createElement("a");
+
+  link.href = downloadUrl;
+  link.download = "smarttools-compressed-image." + extension;
+  link.click();
+});
+</script>
+</body>
+</html>
