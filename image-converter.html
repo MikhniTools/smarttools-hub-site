@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Converter Online - SmartTools Hub</title>
+<meta name="description" content="Convert JPG, PNG and WebP images online for free with SmartTools Hub.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f2f6ff;color:#172554}
+.container{max-width:650px;margin:30px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px rgba(0,0,0,.08)}
+header{text-align:center;margin-bottom:25px}
+h1{color:#1769e0;margin-bottom:8px}
+.subtitle{color:#64748b}
+.upload{display:block;text-align:center;padding:30px 15px;border:2px dashed #78a9f5;border-radius:12px;background:#f7faff;cursor:pointer;margin-bottom:20px}
+input[type=file]{display:none}
+.preview{display:none;text-align:center;margin:20px 0}
+.preview img{max-width:100%;max-height:280px;border-radius:10px}
+.info{font-size:14px;color:#64748b;margin-top:8px}
+.field{margin:18px 0}
+label{display:block;font-weight:bold;margin-bottom:8px}
+select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#1769e0;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.download{display:none;background:#15945b}
+.result{display:none;margin-top:20px;padding:16px;background:#effaf4;color:#166534;border-radius:10px;text-align:center}
+footer{text-align:center;color:#64748b;font-size:13px;margin-top:25px}
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+<h1>Image Converter</h1>
+<p class="subtitle">Convert images to JPG, PNG and WebP</p>
+<p class="subtitle">SmartTools Hub</p>
+</header>
+
+<label class="upload" for="imageInput">
+<strong>Choose an Image</strong>
+<p>JPG, PNG or WebP</p>
+<span class="info">Select an image from your device</span>
+</label>
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+
+<div class="preview" id="preview">
+<img id="previewImage" alt="Selected image preview">
+<p class="info" id="originalInfo"></p>
+</div>
+
+<div class="field">
+<label for="format">Convert To</label>
+<select id="format">
+<option value="image/jpeg">JPG Image</option>
+<option value="image/png">PNG Image</option>
+<option value="image/webp">WebP Image</option>
+</select>
+</div>
+
+<button id="convertBtn" disabled>Convert Image</button>
+<div class="result" id="result"></div>
+<button class="download" id="downloadBtn">Download Converted Image</button>
+
+<footer>
+Your images are processed in your browser and are not uploaded to our server.
+<p>© 2026 SmartTools Hub</p>
+</footer>
+</main>
+
+<script>
+const input=document.getElementById("imageInput");
+const preview=document.getElementById("preview");
+const previewImage=document.getElementById("previewImage");
+const originalInfo=document.getElementById("originalInfo");
+const convertBtn=document.getElementById("convertBtn");
+const downloadBtn=document.getElementById("downloadBtn");
+const format=document.getElementById("format");
+const result=document.getElementById("result");
+
+let image=new Image();
+let currentUrl=null;
+let downloadUrl=null;
+let fileName="image";
+
+function sizeText(bytes){
+if(bytes<1024)return bytes+" bytes";
+if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";
+return (bytes/(1024*1024)).toFixed(2)+" MB";
+}
+
+input.addEventListener("change",function(){
+const file=this.files[0];
+if(!file)return;
+
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+alert("Please select a JPG, PNG or WebP image.");
+return;
+}
+
+if(currentUrl)URL.revokeObjectURL(currentUrl);
+if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+
+currentUrl=URL.createObjectURL(file);
+fileName=file.name.replace(/\.[^/.]+$/,"");
+image=new Image();
+
+image.onload=function(){
+previewImage.src=currentUrl;
+preview.style.display="block";
+originalInfo.textContent="Original: "+image.naturalWidth+" × "+image.naturalHeight+" px | "+sizeText(file.size);
+convertBtn.disabled=false;
+downloadBtn.style.display="none";
+result.style.display="none";
+};
+
+image.onerror=function(){
+alert("Unable to load this image. Please try another file.");
+};
+
+image.src=currentUrl;
+});
+
+convertBtn.addEventListener("click",function(){
+if(!image.src)return;
+
+convertBtn.disabled=true;
+convertBtn.textContent="Converting...";
+
+const canvas=document.createElement("canvas");
+canvas.width=image.naturalWidth;
+canvas.height=image.naturalHeight;
+
+const ctx=canvas.getContext("2d");
+if(format.value==="image/jpeg"){
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+ctx.drawImage(image,0,0);
+
+canvas.toBlob(function(blob){
+convertBtn.disabled=false;
+convertBtn.textContent="Convert Image";
+
+if(!blob){
+alert("Conversion failed. Please try again.");
+return;
+}
+
+if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+downloadUrl=URL.createObjectURL(blob);
+
+const extension=format.value==="image/jpeg"?"jpg":
+format.value==="image/png"?"png":"webp";
+
+result.innerHTML="<strong>Image Converted Successfully!</strong><br>New format: "+extension.toUpperCase()+"<br>File size: "+sizeText(blob.size);
+result.style.display="block";
+downloadBtn.style.display="block";
+
+downloadBtn.onclick=function(){
+const link=document.createElement("a");
+link.href=downloadUrl;
+link.download=fileName+"-converted."+extension;
+link.click();
+};
+},format.value,0.92);
+});
+</script>
+</body>
+</html>
