@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPG to WebP Converter - SmartTools Hub</title>
+<meta name="description" content="Convert JPG images to WebP online for free. Fast, easy and secure image conversion in your browser.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7ff;color:#172554}
+header{background:#0759c7;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0}
+.container{max-width:650px;margin:35px auto;padding:20px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 20px #00000010}
+h2{text-align:center;margin-top:0}
+input,button{width:100%;padding:13px;margin-top:15px;border-radius:8px;font-size:16px}
+input{border:1px solid #ccd5e5}
+button{border:0;background:#0866d6;color:white;font-weight:bold;cursor:pointer}
+button:disabled{background:#9ca3af}
+#preview{max-width:100%;max-height:280px;display:none;margin:20px auto}
+.result{background:#eff6ff;padding:14px;border-radius:8px;margin-top:15px;display:none}
+a{display:block;text-align:center;background:#15803d;color:white;padding:13px;border-radius:8px;text-decoration:none;margin-top:15px}
+footer{text-align:center;padding:25px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>SmartTools Hub</h1>
+<p>Free Online Image Tools</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>JPG to WebP Converter</h2>
+<p>Convert your JPG images into WebP format for free.</p>
+
+<input type="file" id="file" accept="image/jpeg,.jpg,.jpeg">
+
+<label for="quality">WebP Quality: <strong id="qualityValue">85%</strong></label>
+<input type="range" id="quality" min="10" max="100" value="85">
+
+<img id="preview" alt="Image preview">
+
+<button id="convert" disabled>Convert to WebP</button>
+
+<div class="result" id="result">
+<p id="details"></p>
+<a id="download" download="converted-image.webp">Download WebP Image</a>
+</div>
+</div>
+</div>
+
+<footer>© 2026 SmartTools Hub. All rights reserved.</footer>
+
+<script>
+const fileInput=document.getElementById("file");
+const quality=document.getElementById("quality");
+const qualityValue=document.getElementById("qualityValue");
+const preview=document.getElementById("preview");
+const convert=document.getElementById("convert");
+const result=document.getElementById("result");
+let image=null;
+
+quality.addEventListener("input",()=>{
+qualityValue.textContent=quality.value+"%";
+});
+
+fileInput.addEventListener("change",()=>{
+const file=fileInput.files[0];
+result.style.display="none";
+image=null;
+
+if(!file)return;
+
+if(!["image/jpeg"].includes(file.type)){
+alert("Please select a JPG image.");
+fileInput.value="";
+convert.disabled=true;
+return;
+}
+
+const reader=new FileReader();
+reader.onload=e=>{
+image=new Image();
+image.onload=()=>{
+preview.src=e.target.result;
+preview.style.display="block";
+convert.disabled=false;
+};
+image.src=e.target.result;
+};
+reader.readAsDataURL(file);
+});
+
+convert.addEventListener("click",()=>{
+if(!image)return;
+
+const canvas=document.createElement("canvas");
+canvas.width=image.naturalWidth;
+canvas.height=image.naturalHeight;
+
+const ctx=canvas.getContext("2d");
+ctx.drawImage(image,0,0);
+
+canvas.toBlob(blob=>{
+if(!blob){
+alert("Conversion failed. Please try another image.");
+return;
+}
+
+const url=URL.createObjectURL(blob);
+const download=document.getElementById("download");
+
+download.href=url;
+download.download="smarttools-image.webp";
+
+document.getElementById("details").textContent=
+"Original: "+(fileInput.files[0].size/1024).toFixed(1)+
+" KB | WebP: "+(blob.size/1024).toFixed(1)+" KB";
+
+result.style.display="block";
+}, "image/webp",Number(quality.value)/100);
+});
+</script>
+</body>
+</html>
