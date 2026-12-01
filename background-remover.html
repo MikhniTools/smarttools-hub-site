@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Background Remover - SmartTools Hub</title>
+<meta name="description" content="Remove image backgrounds online with AI for free. Download transparent PNG images.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f6ff;color:#172554}
+header{background:#0759c7;color:white;text-align:center;padding:24px 15px}
+header h1{margin:0}
+header p{margin-bottom:0}
+.container{max-width:650px;margin:35px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 20px #0001}
+h2{text-align:center}
+p{text-align:center;line-height:1.6}
+input,button{width:100%;padding:14px;margin-top:15px;border-radius:8px;font-size:16px}
+input{border:1px solid #ccd5e5}
+button{background:#0866d6;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{background:#9ca3af;cursor:not-allowed}
+img{max-width:100%;max-height:350px;display:block;margin:20px auto}
+#preview,#resultImage{display:none}
+#status{margin-top:18px;text-align:center;color:#0759c7;font-weight:bold}
+.download{display:none;background:#15803d;color:white;text-decoration:none;text-align:center;padding:14px;border-radius:8px;margin-top:15px}
+footer{text-align:center;padding:25px;color:#64748b}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SmartTools Hub</h1>
+<p>Free Online Image Tools</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>AI Background Remover</h2>
+<p>Remove image backgrounds automatically with AI.</p>
+
+<input type="file" id="file" accept="image/*">
+
+<img id="preview" alt="Original image preview">
+
+<button id="remove" disabled>Remove Background</button>
+
+<div id="status">Choose an image to get started.</div>
+
+<img id="resultImage" alt="Background removed">
+
+<a id="download" class="download" download="background-removed.png">
+Download Transparent PNG
+</a>
+
+</div>
+</div>
+
+<footer>© 2026 SmartTools Hub</footer>
+
+<script type="module">
+import removeBackground from
+"https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+
+const fileInput=document.getElementById("file");
+const preview=document.getElementById("preview");
+const removeBtn=document.getElementById("remove");
+const status=document.getElementById("status");
+const resultImage=document.getElementById("resultImage");
+const download=document.getElementById("download");
+
+let selectedFile=null;
+let resultUrl=null;
+
+fileInput.addEventListener("change",()=>{
+selectedFile=fileInput.files[0];
+
+resultImage.style.display="none";
+download.style.display="none";
+
+if(resultUrl){
+URL.revokeObjectURL(resultUrl);
+resultUrl=null;
+}
+
+if(!selectedFile)return;
+
+if(!selectedFile.type.startsWith("image/")){
+alert("Please select a valid image.");
+fileInput.value="";
+return;
+}
+
+preview.src=URL.createObjectURL(selectedFile);
+preview.style.display="block";
+removeBtn.disabled=false;
+status.textContent="Image ready. Click Remove Background.";
+});
+
+removeBtn.addEventListener("click",async()=>{
+if(!selectedFile)return;
+
+removeBtn.disabled=true;
+fileInput.disabled=true;
+status.textContent="AI is loading. Please wait...";
+
+try{
+const config={
+model:"isnet_quint8",
+progress:(key,current,total)=>{
+if(total>0){
+const percent=Math.round(current/total*100);
+status.textContent="Loading AI: "+percent+"%";
+}
+}
+};
+
+const result=await removeBackground(selectedFile,config);
+
+resultUrl=URL.createObjectURL(result);
+resultImage.src=resultUrl;
+resultImage.style.display="block";
+
+download.href=resultUrl;
+download.style.display="block";
+
+status.textContent="Background removed successfully!";
+
+}catch(error){
+console.error(error);
+status.textContent="Something went wrong. Please try again.";
+alert("Background removal failed. Check your internet connection and try again.");
+}finally{
+removeBtn.disabled=false;
+fileInput.disabled=false;
+}
+});
+</script>
+
+</body>
+</html>
