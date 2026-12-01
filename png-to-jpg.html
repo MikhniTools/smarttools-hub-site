@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PNG to JPG Converter - SmartTools Hub</title>
+<meta name="description" content="Convert PNG images to JPG online for free with SmartTools Hub.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f6ff;color:#172554}
+header{background:#0756c9;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.container{max-width:650px;margin:35px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #00000012;text-align:center}
+h2{color:#0756c9}
+.upload{display:block;border:2px dashed #3984e8;border-radius:12px;padding:28px;margin:20px 0;background:#f7faff;cursor:pointer}
+input[type=file]{max-width:100%;margin-top:12px}
+button{background:#0756c9;color:white;border:0;border-radius:9px;padding:13px 22px;font-size:16px;cursor:pointer;margin:8px}
+button:disabled{background:#9ca3af;cursor:not-allowed}
+#preview{max-width:100%;max-height:300px;margin:18px auto;border-radius:10px;display:none}
+#result{margin-top:18px;font-weight:bold;color:#087443}
+.info{font-size:14px;color:#64748b;line-height:1.6}
+a{color:#0756c9}
+</style>
+</head>
+<body>
+<header>
+<h1>SmartTools Hub</h1>
+<p>Free Online Image Tools</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>PNG to JPG Converter</h2>
+<p>Convert your PNG images into JPG format for free.</p>
+
+<label class="upload">
+<strong>Select Your PNG Image</strong><br>
+<input type="file" id="fileInput" accept=".png,image/png">
+</label>
+
+<img id="preview" alt="Image preview">
+<p id="details" class="info"></p>
+
+<label for="quality">JPG Quality</label><br>
+<input type="range" id="quality" min="50" max="100" value="90">
+<span id="qualityValue">90%</span>
+
+<br><br>
+<button id="convertBtn" disabled>Convert to JPG</button>
+<br>
+<button id="downloadBtn" disabled>Download JPG</button>
+
+<p id="result"></p>
+<p class="info">Your images are processed directly in your browser. They are not uploaded to our server. PNG transparency will be converted to a white background.</p>
+</div>
+</div>
+
+<footer style="text-align:center;padding:25px;color:#64748b;font-size:14px">
+<p>© 2026 SmartTools Hub. All Rights Reserved.</p>
+<a href="index.html">Back to Home</a>
+</footer>
+
+<script>
+const fileInput=document.getElementById("fileInput");
+const preview=document.getElementById("preview");
+const details=document.getElementById("details");
+const convertBtn=document.getElementById("convertBtn");
+const downloadBtn=document.getElementById("downloadBtn");
+const result=document.getElementById("result");
+const quality=document.getElementById("quality");
+const qualityValue=document.getElementById("qualityValue");
+
+let image=new Image();
+let jpgUrl="";
+
+quality.addEventListener("input",function(){
+qualityValue.textContent=this.value+"%";
+});
+
+fileInput.addEventListener("change",function(){
+const file=this.files[0];
+if(!file)return;
+
+if(file.type!=="image/png"){
+result.textContent="Please select a PNG image.";
+convertBtn.disabled=true;
+return;
+}
+
+if(jpgUrl)URL.revokeObjectURL(jpgUrl);
+jpgUrl="";
+downloadBtn.disabled=true;
+result.textContent="";
+
+const reader=new FileReader();
+
+reader.onload=function(e){
+image.onload=function(){
+preview.src=e.target.result;
+preview.style.display="block";
+details.textContent="Original size: "+(file.size/1024).toFixed(1)+" KB | Dimensions: "+image.width+" × "+image.height;
+convertBtn.disabled=false;
+};
+image.src=e.target.result;
+};
+
+reader.readAsDataURL(file);
+});
+
+convertBtn.addEventListener("click",function(){
+if(!image.width)return;
+
+const canvas=document.createElement("canvas");
+canvas.width=image.width;
+canvas.height=image.height;
+
+const ctx=canvas.getContext("2d");
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(image,0,0);
+
+canvas.toBlob(function(blob){
+if(!blob){
+result.textContent="Conversion failed. Please try another image.";
+return;
+}
+
+if(jpgUrl)URL.revokeObjectURL(jpgUrl);
+jpgUrl=URL.createObjectURL(blob);
+downloadBtn.disabled=false;
+result.textContent="Success! Your image is now JPG format. File size: "+(blob.size/1024).toFixed(1)+" KB";
+},"image/jpeg",Number(quality.value)/100);
+});
+
+downloadBtn.addEventListener("click",function(){
+if(!jpgUrl)return;
+const link=document.createElement("a");
+link.href=jpgUrl;
+link.download="converted-image.jpg";
+link.click();
+});
+</script>
+</body>
+</html>
