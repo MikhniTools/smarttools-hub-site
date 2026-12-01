@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPG to PNG Converter - SmartTools Hub</title>
+<meta name="description" content="Convert JPG images to PNG format online for free. Fast, easy and secure image conversion.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f6ff;color:#172554}
+header{background:#0756c9;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.container{max-width:650px;margin:35px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #00000012;text-align:center}
+h2{color:#0756c9}
+.upload{display:block;border:2px dashed #3984e8;border-radius:12px;padding:28px;margin:20px 0;background:#f7faff;cursor:pointer}
+input[type=file]{max-width:100%;margin-top:12px}
+button{background:#0756c9;color:white;border:0;border-radius:9px;padding:13px 22px;font-size:16px;cursor:pointer;margin:8px}
+button:disabled{background:#9ca3af;cursor:not-allowed}
+#preview{max-width:100%;max-height:300px;margin:18px auto;border-radius:10px;display:none}
+#result{margin-top:18px;font-weight:bold;color:#087443}
+.info{font-size:14px;color:#64748b;line-height:1.6}
+a{color:#0756c9}
+footer{text-align:center;padding:25px;color:#64748b;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>SmartTools Hub</h1>
+<p>Free Online Image Tools</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>JPG to PNG Converter</h2>
+<p>Convert your JPG images into PNG format for free.</p>
+
+<label class="upload">
+<strong>Select Your JPG Image</strong><br>
+<input type="file" id="fileInput" accept=".jpg,.jpeg,image/jpeg">
+</label>
+
+<img id="preview" alt="Image preview">
+
+<p id="details" class="info"></p>
+
+<button id="convertBtn" disabled>Convert to PNG</button>
+<br>
+<button id="downloadBtn" disabled>Download PNG</button>
+
+<p id="result"></p>
+<p class="info">Your images are processed directly in your browser. They are not uploaded to our server.</p>
+</div>
+</div>
+
+<footer>
+<p>© 2026 SmartTools Hub. All Rights Reserved.</p>
+<a href="index.html">Back to Home</a>
+</footer>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const details = document.getElementById("details");
+const convertBtn = document.getElementById("convertBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const result = document.getElementById("result");
+
+let image = new Image();
+let pngUrl = "";
+
+fileInput.addEventListener("change", function(){
+const file = this.files[0];
+if(!file) return;
+
+if(file.type !== "image/jpeg"){
+result.textContent = "Please select a JPG or JPEG image.";
+convertBtn.disabled = true;
+return;
+}
+
+if(pngUrl) URL.revokeObjectURL(pngUrl);
+pngUrl = "";
+downloadBtn.disabled = true;
+result.textContent = "";
+
+const reader = new FileReader();
+
+reader.onload = function(e){
+image.onload = function(){
+preview.src = e.target.result;
+preview.style.display = "block";
+details.textContent =
+"Original size: " + (file.size/1024).toFixed(1) +
+" KB | Dimensions: " + image.width + " × " + image.height;
+convertBtn.disabled = false;
+};
+image.src = e.target.result;
+};
+
+reader.readAsDataURL(file);
+});
+
+convertBtn.addEventListener("click", function(){
+if(!image.width) return;
+
+const canvas = document.createElement("canvas");
+canvas.width = image.width;
+canvas.height = image.height;
+
+const ctx = canvas.getContext("2d");
+ctx.drawImage(image,0,0);
+
+canvas.toBlob(function(blob){
+if(!blob){
+result.textContent = "Conversion failed. Please try another image.";
+return;
+}
+
+if(pngUrl) URL.revokeObjectURL(pngUrl);
+pngUrl = URL.createObjectURL(blob);
+
+downloadBtn.disabled = false;
+result.textContent = "Success! Your image is now PNG format.";
+}, "image/png");
+});
+
+downloadBtn.addEventListener("click", function(){
+if(!pngUrl) return;
+
+const link = document.createElement("a");
+link.href = pngUrl;
+link.download = "converted-image.png";
+link.click();
+});
+</script>
+</body>
+</html>
