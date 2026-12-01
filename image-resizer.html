@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Resizer Online - SmartTools Hub</title>
+  <meta name="description" content="Resize JPG, PNG and WebP images online for free. Change image dimensions while maintaining aspect ratio.">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f3f7ff;
+      color: #172554;
+    }
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px rgba(0,0,0,.08);
+    }
+    header { text-align: center; margin-bottom: 25px; }
+    h1 { color: #1769e0; margin-bottom: 8px; }
+    .subtitle { color: #64748b; }
+    .upload {
+      display: block;
+      padding: 28px 15px;
+      border: 2px dashed #78a9f5;
+      border-radius: 12px;
+      text-align: center;
+      background: #f7faff;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      font: inherit;
+    }
+    input[type="file"] { display: none; }
+    .preview {
+      display: none;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .preview img {
+      max-width: 100%;
+      max-height: 250px;
+      border-radius: 10px;
+    }
+    .info { color: #64748b; font-size: 14px; margin-top: 8px; }
+    .field { margin: 16px 0; }
+    label { display: block; font-weight: bold; margin-bottom: 7px; }
+    input[type="number"], select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: white;
+    }
+    .dimensions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 15px 0;
+    }
+    .check label { margin: 0; font-weight: normal; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #1769e0;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .download { background: #15945b; display: none; }
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #effaf4;
+      color: #166534;
+      text-align: center;
+    }
+    footer { text-align: center; margin-top: 25px; color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Image Resizer</h1>
+      <p class="subtitle">Resize your images online for free</p>
+      <p class="subtitle">SmartTools Hub</p>
+    </header>
+
+    <label class="upload" for="imageInput">
+      <strong>Choose an Image</strong>
+      <p>JPG, PNG or WebP</p>
+      <span class="info">Select an image from your device</span>
+    </label>
+    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+
+    <div class="preview" id="preview">
+      <img id="previewImage" alt="Selected image preview">
+      <p class="info" id="originalInfo"></p>
+    </div>
+
+    <div class="dimensions">
+      <div class="field">
+        <label for="width">Width (px)</label>
+        <input type="number" id="width" min="1" max="12000" placeholder="Width">
+      </div>
+      <div class="field">
+        <label for="height">Height (px)</label>
+        <input type="number" id="height" min="1" max="12000" placeholder="Height">
+      </div>
+    </div>
+
+    <div class="check">
+      <input type="checkbox" id="aspect" checked>
+      <label for="aspect">Maintain aspect ratio</label>
+    </div>
+
+    <div class="field">
+      <label for="format">Output Format</label>
+      <select id="format">
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WebP</option>
+      </select>
+    </div>
+
+    <button id="resizeBtn" disabled>Resize Image</button>
+
+    <div class="result" id="result"></div>
+    <button class="download" id="downloadBtn">Download Resized Image</button>
+
+    <footer>
+      Your images are processed in your browser and are not uploaded to our server.
+      <p>© 2026 SmartTools Hub</p>
+    </footer>
+  </main>
+
+  <script>
+    const imageInput = document.getElementById("imageInput");
+    const preview = document.getElementById("preview");
+    const previewImage = document.getElementById("previewImage");
+    const originalInfo = document.getElementById("originalInfo");
+    const widthInput = document.getElementById("width");
+    const heightInput = document.getElementById("height");
+    const aspect = document.getElementById("aspect");
+    const format = document.getElementById("format");
+    const resizeBtn = document.getElementById("resizeBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const result = document.getElementById("result");
+
+    let image = new Image();
+    let originalWidth = 0;
+    let originalHeight = 0;
+    let currentUrl = null;
+    let downloadUrl = null;
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + " bytes";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    imageInput.addEventListener("change", function() {
+      const file = this.files[0];
+      if (!file) return;
+
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        alert("Please select a JPG, PNG or WebP image.");
+        return;
+      }
+
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+
+      currentUrl = URL.createObjectURL(file);
+      image = new Image();
+
+      image.onload = function() {
+        originalWidth = image.naturalWidth;
+        originalHeight = image.naturalHeight;
+
+        previewImage.src = currentUrl;
+        preview.style.display = "block";
+        originalInfo.textContent =
+          "Original: " + originalWidth + " × " + originalHeight +
+          " px | " + formatSize(file.size);
+
+        widthInput.value = originalWidth;
+        heightInput.value = originalHeight;
+        resizeBtn.disabled = false;
+        downloadBtn.style.display = "none";
+        result.style.display = "none";
+      };
+
+      image.onerror = function() {
+        alert("Unable to load this image. Please try another file.");
+      };
+
+      image.src = currentUrl;
+    });
+
+    widthInput.addEventListener("input", function() {
+      if (aspect.checked && originalWidth && this.value) {
+        heightInput.value = Math.round(
+          Number(this.value) * originalHeight / originalWidth
+        );
+      }
+    });
+
+    heightInput.addEventListener("input", function() {
+      if (aspect.checked && originalHeight && this.value) {
+        widthInput.value = Math.round(
+          Number(this.value) * originalWidth / originalHeight
+        );
+      }
+    });
+
+    resizeBtn.addEventListener("click", function() {
+      const w = Number(widthInput.value);
+      const h = Number(heightInput.value);
+
+      if (!image.src || !w || !h || w < 1 || h < 1 ||
+          w > 12000 || h > 12000) {
+        alert("Please enter valid dimensions between 1 and 12000 pixels.");
+        return;
+      }
+
+      if (w * h > 40000000) {
+        alert("This image is too large. Please choose smaller dimensions.");
+        return;
+      }
+
+      resizeBtn.disabled = true;
+      resizeBtn.textContent = "Resizing...";
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext("2d");
+      if (format.value === "image/jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.drawImage(image, 0, 0, w, h);
+
+      canvas.toBlob(function(blob) {
+        resizeBtn.disabled = false;
+        resizeBtn.textContent = "Resize Image";
+
+        if (!blob) {
+          alert("Could not resize this image. Please try again.");
+          return;
+        }
+
+        if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+        downloadUrl = URL.createObjectURL(blob);
+
+        result.innerHTML =
+          "<strong>Image Resized Successfully!</strong><br>" +
+          "New dimensions: " + w + " × " + h + " px<br>" +
+          "New file size: " + formatSize(blob.size);
+
+        result.style.display = "block";
+        downloadBtn.style.display = "block";
+      }, format.value, 0.90);
+    });
+
+    downloadBtn.addEventListener("click", function() {
+      if (!downloadUrl) return;
+      const extension = format.value === "image/jpeg" ? "jpg" :
+                        format.value === "image/png" ? "png" : "webp";
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "smarttools-resized-image." + extension;
+      link.click();
+    });
+  </script>
+</body>
+</html>
