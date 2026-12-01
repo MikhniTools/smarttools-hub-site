@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Cropper - SmartTools Hub</title>
+<meta name="description" content="Crop images online for free with SmartTools Hub.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f6ff;color:#172554}
+header{background:#0756c9;color:white;text-align:center;padding:22px 15px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.container{max-width:700px;margin:35px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #00000012;text-align:center}
+h2{color:#0756c9}
+.upload{display:block;border:2px dashed #3984e8;border-radius:12px;padding:25px;margin:20px 0;background:#f7faff}
+input{max-width:100%}
+canvas{max-width:100%;height:auto;margin:18px auto;border-radius:8px;display:none}
+button,select{background:#0756c9;color:white;border:0;border-radius:9px;padding:12px 18px;font-size:15px;margin:7px;cursor:pointer}
+button:disabled{background:#9ca3af;cursor:not-allowed}
+.info{font-size:14px;color:#64748b;line-height:1.6}
+#result{color:#087443;font-weight:bold}
+a{color:#0756c9}
+</style>
+</head>
+<body>
+<header>
+<h1>SmartTools Hub</h1>
+<p>Free Online Image Tools</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>Image Cropper</h2>
+<p>Crop your images online easily and for free.</p>
+
+<label class="upload">
+<strong>Select Your Image</strong><br><br>
+<input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+</label>
+
+<p class="info">Select the crop area by dragging on the image.</p>
+
+<canvas id="canvas"></canvas>
+
+<div>
+<label for="format">Output Format: </label>
+<select id="format">
+<option value="image/png">PNG</option>
+<option value="image/jpeg">JPG</option>
+<option value="image/webp">WebP</option>
+</select>
+</div>
+
+<button id="cropBtn" disabled>Crop Image</button>
+<button id="downloadBtn" disabled>Download Cropped Image</button>
+
+<p id="result"></p>
+<p class="info">Your image is processed directly in your browser and is not uploaded to our server.</p>
+</div>
+</div>
+
+<footer style="text-align:center;padding:25px;color:#64748b;font-size:14px">
+<p>© 2026 SmartTools Hub. All Rights Reserved.</p>
+<a href="index.html">Back to Home</a>
+</footer>
+
+<script>
+const fileInput=document.getElementById("fileInput");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const cropBtn=document.getElementById("cropBtn");
+const downloadBtn=document.getElementById("downloadBtn");
+const format=document.getElementById("format");
+const result=document.getElementById("result");
+
+let image=new Image();
+let originalWidth=0;
+let originalHeight=0;
+let startX=0,startY=0,endX=0,endY=0;
+let dragging=false;
+let selected=false;
+let scale=1;
+let croppedUrl="";
+
+fileInput.addEventListener("change",function(){
+const file=this.files[0];
+if(!file)return;
+
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+result.textContent="Please select a JPG, PNG or WebP image.";
+return;
+}
+
+if(croppedUrl)URL.revokeObjectURL(croppedUrl);
+croppedUrl="";
+downloadBtn.disabled=true;
+cropBtn.disabled=true;
+selected=false;
+
+const reader=new FileReader();
+reader.onload=function(e){
+image.onload=function(){
+originalWidth=image.width;
+originalHeight=image.height;
+
+scale=Math.min(1,600/image.width,450/image.height);
+canvas.width=Math.round(image.width*scale);
+canvas.height=Math.round(image.height*scale);
+canvas.style.display="block";
+
+ctx.drawImage(image,0,0,canvas.width,canvas.height);
+cropBtn.disabled=false;
+result.textContent="Image loaded. Drag on the image to select a crop area.";
+};
+image.src=e.target.result;
+};
+reader.readAsDataURL(file);
+});
+
+function getPosition(e){
+const rect=canvas.getBoundingClientRect();
+const x=(e.clientX-rect.left)*(canvas.width/rect.width);
+const y=(e.clientY-rect.top)*(canvas.height/rect.height);
+return {
+x:Math.max(0,Math.min(canvas.width,x)),
+y:Math.max(0,Math.min(canvas.height,y))
+};
+}
+
+function drawSelection(){
+ctx.drawImage(image,0,0,canvas.width,canvas.height);
+
+if(!selected)return;
+
+const x=Math.min(startX,endX);
+const y=Math.min(startY,endY);
+const w=Math.abs(endX-startX);
+const h=Math.abs(endY-startY);
+
+ctx.fillStyle="rgba(0,0,0,0.45)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.clearRect(x,y,w,h);
+ctx.drawImage(image,x/scale,y/scale,w/scale,h/scale,x,y,w,h);
+ctx.strokeStyle="#ffffff";
+ctx.lineWidth=2;
+ctx.strokeRect(x,y,w,h);
+}
+
+canvas.addEventListener("pointerdown",function(e){
+if(!image.width)return;
+const p=getPosition(e);
+startX=p.x;
+startY=p.y;
+endX=p.x;
+endY=p.y;
+dragging=true;
+selected=true;
+canvas.setPointerCapture(e.pointerId);
+drawSelection();
+});
+
+canvas.addEventListener("pointermove",function(e){
+if(!dragging)return;
+const p=getPosition(e);
+endX=p.x;
+endY=p.y;
+drawSelection();
+});
+
+canvas.addEventListener("pointerup",function(){
+if(!dragging)return;
+dragging=false;
+if(Math.abs(endX-startX)<5||Math.abs(endY-startY)<5){
+selected=false;
+ctx.drawImage(image,0,0,canvas.width,canvas.height);
+result.textContent="Please select a larger crop area.";
+}else{
+result.textContent="Crop area selected. Press Crop Image.";
+}
+});
+
+cropBtn.addEventListener("click",function(){
+if(!image.width)return;
+
+let x=0,y=0,w=canvas.width,h=canvas.height;
+
+if(selected){
+x=Math.min(startX,endX);
+y=Math.min(startY,endY);
+w=Math.abs(endX-startX);
+h=Math.abs(endY-startY);
+}
+
+const output=document.createElement("canvas");
+output.width=Math.round(w/scale);
+output.height=Math.round(h/scale);
+
+if(!output.width||!output.height)return;
+
+const outCtx=output.getContext("2d");
+
+if(format.value==="image/jpeg"){
+outCtx.fillStyle="#ffffff";
+outCtx.fillRect(0,0,output.width,output.height);
+}
+
+outCtx.drawImage(image,x/scale,y/scale,w/scale,h/scale,0,0,output.width,output.height);
+
+output.toBlob(function(blob){
+if(!blob){
+result.textContent="Cropping failed. Please try again.";
+return;
+}
+
+if(croppedUrl)URL.revokeObjectURL(croppedUrl);
+croppedUrl=URL.createObjectURL(blob);
+downloadBtn.disabled=false;
+result.textContent="Image cropped successfully! "+output.width+" × "+output.height;
+},format.value,0.92);
+});
+
+downloadBtn.addEventListener("click",function(){
+if(!croppedUrl)return;
+const ext=format.value==="image/jpeg"?"jpg":format.value==="image/webp"?"webp":"png";
+const link=document.createElement("a");
+link.href=croppedUrl;
+link.download="cropped-image."+ext;
+link.click();
+});
+</script>
+</body>
+</html>
