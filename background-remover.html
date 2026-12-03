@@ -119,7 +119,10 @@ status.textContent="Removing background. Please wait...";
 const result=await removeBackground(selectedFile,{
 model:"isnet_quint8",
 publicPath:"https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/",
-debug:true
+debug:true,
+progress:(key,current,total)=>{
+status.textContent=key+" "+Math.round(current/total*100)+"%";
+}
 });
 
 resultUrl=URL.createObjectURL(result);
