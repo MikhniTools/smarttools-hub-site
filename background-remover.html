@@ -117,7 +117,9 @@ throw new Error("AI function not found");
 status.textContent="Removing background. Please wait...";
 
 const result=await removeBackground(selectedFile,{
-model:"isnet_quint8"
+model:"isnet_quint8",
+publicPath:"https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/",
+debug:true
 });
 
 resultUrl=URL.createObjectURL(result);
