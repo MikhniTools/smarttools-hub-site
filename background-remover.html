@@ -58,10 +58,8 @@ Download Transparent PNG
 
 <footer>© 2026 SmartTools Hub</footer>
 
-<script type="module">
-import removeBackground from
-"https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
 
+<script type="module">
 const fileInput=document.getElementById("file");
 const preview=document.getElementById("preview");
 const removeBtn=document.getElementById("remove");
@@ -88,6 +86,7 @@ if(!selectedFile)return;
 if(!selectedFile.type.startsWith("image/")){
 alert("Please select a valid image.");
 fileInput.value="";
+removeBtn.disabled=true;
 return;
 }
 
@@ -102,40 +101,46 @@ if(!selectedFile)return;
 
 removeBtn.disabled=true;
 fileInput.disabled=true;
-status.textContent="AI is loading. Please wait...";
+status.textContent="Loading AI model. Please wait...";
 
 try{
-const config={
-model:"isnet_quint8",
-progress:(key,current,total)=>{
-if(total>0){
-const percent=Math.round(current/total*100);
-status.textContent="Loading AI: "+percent+"%";
-}
-}
-};
+const module=await import(
+"https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm"
+);
 
-const result=await removeBackground(selectedFile,config);
+const removeBackground=module.removeBackground || module.default;
+
+if(typeof removeBackground!=="function"){
+throw new Error("AI function not found");
+}
+
+status.textContent="Removing background. Please wait...";
+
+const result=await removeBackground(selectedFile,{
+model:"isnet_quint8"
+});
 
 resultUrl=URL.createObjectURL(result);
 resultImage.src=resultUrl;
 resultImage.style.display="block";
 
 download.href=resultUrl;
+download.download="background-removed.png";
 download.style.display="block";
 
 status.textContent="Background removed successfully!";
 
 }catch(error){
 console.error(error);
-status.textContent="Something went wrong. Please try again.";
-alert("Background removal failed. Check your internet connection and try again.");
+status.textContent="Error: "+error.message;
+alert("AI could not load. Please check your internet and try again.");
 }finally{
 removeBtn.disabled=false;
 fileInput.disabled=false;
 }
 });
 </script>
+
 
 </body>
 </html>
