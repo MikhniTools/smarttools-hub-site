@@ -103,7 +103,16 @@ async function loadAI() {
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
     );
 
-    status.textContent = "AI library loaded successfully!";
+    segmenter = await visionModule.ImageSegmenter.createFromOptions(vision, {
+  baseOptions: {
+    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite"
+  },
+  runningMode: "VIDEO",
+  outputCategoryMask: true,
+  outputConfidenceMasks: false
+});
+
+status.textContent = "AI model loaded successfully!";
   } catch (error) {
     console.error(error);
     status.textContent = "AI loading failed: " + error.message;
