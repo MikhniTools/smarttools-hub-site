@@ -117,6 +117,8 @@ for (let i = 0; i < maskData.length; i++) {
 }
 
 console.log("Mask values:", counts);
+      status.textContent =
+  "Mask Report: " + JSON.stringify(counts);
 console.log("AI labels:", segmenter.getLabels());
       const maskCanvas = document.createElement("canvas");
 
