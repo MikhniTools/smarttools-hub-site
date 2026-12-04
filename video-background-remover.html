@@ -109,6 +109,15 @@ removeBtn.addEventListener("click", () => {
       }
 
       const maskData = mask.getAsUint8Array();
+      const counts = {};
+
+for (let i = 0; i < maskData.length; i++) {
+  const value = maskData[i];
+  counts[value] = (counts[value] || 0) + 1;
+}
+
+console.log("Mask values:", counts);
+console.log("AI labels:", segmenter.getLabels());
       const maskCanvas = document.createElement("canvas");
 
       maskCanvas.width = mask.width;
