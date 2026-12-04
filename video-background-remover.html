@@ -59,4 +59,35 @@ Remove Background
 <p id="status">Upload a video to get started.</p>
 </div>
 </body>
+  
+<script>
+const videoFile = document.getElementById("videoFile");
+const preview = document.getElementById("preview");
+const removeBtn = document.getElementById("removeBtn");
+const status = document.getElementById("status");
+
+let videoURL = null;
+
+videoFile.addEventListener("change", () => {
+  const file = videoFile.files[0];
+
+  if (!file) return;
+
+  if (videoURL) {
+    URL.revokeObjectURL(videoURL);
+  }
+
+  videoURL = URL.createObjectURL(file);
+  preview.src = videoURL;
+
+  removeBtn.disabled = false;
+  status.textContent = "Video uploaded successfully!";
+});
+
+removeBtn.addEventListener("click", () => {
+  status.textContent =
+    "AI background removal engine will be added next.";
+});
+</script>
+</body>
 </html>
