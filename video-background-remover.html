@@ -51,7 +51,7 @@ Choose Your Video
 </label>
 
 <video id="preview" controls playsinline></video>
-
+<canvas id="outputCanvas" style="display:none;"></canvas>
 <button id="removeBtn" disabled>
 Remove Background
 </button>
@@ -65,7 +65,8 @@ const videoFile = document.getElementById("videoFile");
 const preview = document.getElementById("preview");
 const removeBtn = document.getElementById("removeBtn");
 const status = document.getElementById("status");
-
+const outputCanvas = document.getElementById("outputCanvas");
+const ctx = outputCanvas.getContext("2d");
 let videoURL = null;
 
 videoFile.addEventListener("change", () => {
