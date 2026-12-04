@@ -161,7 +161,8 @@ console.log("AI labels:", segmenter.getLabels());
       ctx.globalCompositeOperation = "source-over";
       outputCanvas.style.display = "block";
 
-      status.textContent = "First frame processed!";
+      status.textContent =
+  "First frame processed! Mask: " + JSON.stringify(counts);
     }
   );
 });
