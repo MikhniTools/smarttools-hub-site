@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Background Remover - SmartTools Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:20px;
+font-family:Arial,sans-serif;
+background:#f3f7ff;color:#172554;
+}
+.container{
+max-width:650px;margin:30px auto;
+background:white;padding:25px;
+border-radius:16px;
+box-shadow:0 4px 20px #0001;
+}
+h1{text-align:center;color:#1769e0}
+p{text-align:center;color:#64748b}
+.upload{
+display:block;margin:25px auto;
+padding:18px;border:2px dashed #3984ed;
+border-radius:12px;text-align:center;
+}
+input{max-width:100%}
+button{
+width:100%;padding:14px;
+border:0;border-radius:9px;
+background:#1769e0;color:white;
+font-size:17px;font-weight:bold;
+}
+video{
+width:100%;margin-top:20px;
+border-radius:10px;background:#ddd;
+}
+#status{text-align:center;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Video Background Remover</h1>
+<p>Remove video background with AI</p>
+
+<label class="upload">
+Choose Your Video
+<br><br>
+<input type="file" id="videoFile" accept="video/*">
+</label>
+
+<video id="preview" controls playsinline></video>
+
+<button id="removeBtn" disabled>
+Remove Background
+</button>
+
+<p id="status">Upload a video to get started.</p>
+</div>
+</body>
+</html>
