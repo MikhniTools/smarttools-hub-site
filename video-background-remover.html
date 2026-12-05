@@ -136,7 +136,7 @@ console.log("AI labels:", segmenter.getLabels());
         imageData.data[p] = 255;
         imageData.data[p + 1] = 255;
         imageData.data[p + 2] = 255;
-        imageData.data[p + 3] = maskData[i] === 1 ? 255 : 0;
+        imageData.data[p + 3] = maskData[i] > 0 ? 255 : 0;
       }
 
       maskCtx.putImageData(imageData, 0, 0);
