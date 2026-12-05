@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Splitter - SmartTools Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:20px;
+font-family:Arial,sans-serif;
+background:#f3f7ff;
+color:#172554;
+}
+.container{
+max-width:650px;
+margin:30px auto;
+background:white;
+padding:25px;
+border-radius:16px;
+box-shadow:0 4px 20px #0001;
+}
+h1{
+text-align:center;
+color:#1769e0;
+}
+p{
+text-align:center;
+color:#64748b;
+}
+button{
+width:100%;
+padding:14px;
+border:0;
+border-radius:9px;
+background:#1769e0;
+color:white;
+font-size:17px;
+font-weight:bold;
+}
+</style>
+</head>
+<body>
+  <div class="container">
+
+<h1>PDF Splitter</h1>
+
+<p>Split PDF pages into separate files online</p>
+
+<label>
+Choose PDF File
+<input type="file" id="pdfFile" accept="application/pdf">
+</label>
+
+<br><br>
+
+<label>
+Select Page Range
+</label>
+
+<input type="text" id="pageRange" placeholder="Example: 1-3, 5, 7-9">
+
+<br><br>
+
+<button id="splitBtn">
+Split PDF
+</button>
+
+<p id="status">Upload a PDF and select pages to get started.</p>
+
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<script>
+const pdfFile = document.getElementById("pdfFile");
+const pageRange = document.getElementById("pageRange");
+const splitBtn = document.getElementById("splitBtn");
+const status = document.getElementById("status");
+
+let originalPdf = null;
+let totalPages = 0;
+
+pdfFile.addEventListener("change", async () => {
+  const file = pdfFile.files[0];
+
+  if (!file) return;
+
+  try {
+    status.textContent = "Loading PDF...";
+
+    const bytes = await file.arrayBuffer();
+    originalPdf = await PDFLib.PDFDocument.load(bytes);
+    totalPages = originalPdf.getPageCount();
+
+    status.textContent =
+      "PDF loaded successfully! Total pages: " + totalPages;
+  } catch (error) {
+    originalPdf = null;
+    status.textContent = "Unable to load PDF: " + error.message;
+  }
+});
+  splitBtn.addEventListener("click", async () => {
+  if (!originalPdf) {
+    status.textContent = "Please upload a PDF file first.";
+    return;
+  }
+
+  const range = pageRange.value.trim();
+
+  if (!range) {
+    status.textContent = "Please enter page numbers.";
+    return;
+  }
+
+  try {
+    const selectedPages = [];
+
+    const parts = range.split(",");
+
+    for (const part of parts) {
+      const item = part.trim();
+
+      if (item.includes("-")) {
+        const numbers = item.split("-");
+
+        if (numbers.length !== 2) {
+          throw new Error("Invalid page range.");
+        }
+
+        const start = Number(numbers[0].trim());
+        const end = Number(numbers[1].trim());
+
+        if (
+          !Number.isInteger(start) ||
+          !Number.isInteger(end) ||
+          start < 1 ||
+          end > totalPages ||
+          start > end
+        ) {
+          throw new Error("Invalid page numbers.");
+        }
+
+        for (let i = start; i <= end; i++) {
+          selectedPages.push(i - 1);
+        }
+      } else {
+        const page = Number(item);
+
+        if (
+          !Number.isInteger(page) ||
+          page < 1 ||
+          page > totalPages
+        ) {
+          throw new Error("Invalid page number.");
+        }
+
+        selectedPages.push(page - 1);
+      }
+    }
+
+    const uniquePages = [...new Set(selectedPages)];
+
+    status.textContent = "Splitting PDF...";
+    splitBtn.disabled = true;
+
+    const newPdf = await PDFLib.PDFDocument.create();
+
+    const copiedPages = await newPdf.copyPages(
+      originalPdf,
+      uniquePages
+    );
+
+    copiedPages.forEach(page => newPdf.addPage(page));
+
+    const pdfBytes = await newPdf.save();
+
+    const blob = new Blob([pdfBytes], {
+      type: "application/pdf"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "split-pages.pdf";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    status.textContent = "PDF split successfully! Download started.";
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  } finally {
+    splitBtn.disabled = false;
+  }
+});
+</script>
+  </body>
+</html>
+  
+  
