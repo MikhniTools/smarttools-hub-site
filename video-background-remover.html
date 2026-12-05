@@ -58,7 +58,6 @@ Remove Background
 
 <p id="status">Upload a video to get started.</p>
 </div>
-</body>
   
 <script>
 const videoFile = document.getElementById("videoFile");
@@ -67,6 +66,8 @@ const removeBtn = document.getElementById("removeBtn");
 const status = document.getElementById("status");
 const outputCanvas = document.getElementById("outputCanvas");
 const ctx = outputCanvas.getContext("2d");
+  let mediaRecorder = null;
+let recordedChunks = [];
 let videoURL = null;
 let segmenter = null;
 let isProcessing = false;
@@ -86,85 +87,169 @@ videoFile.addEventListener("change", () => {
   status.textContent = "Video uploaded successfully!";
 });
 
-removeBtn.addEventListener("click", () => {
+removeBtn.addEventListener("click", async () => {
   if (!segmenter || preview.readyState < 2) {
     status.textContent = "AI or video is not ready!";
     return;
   }
 
-  status.textContent = "Processing video frame...";
+  if (!preview.requestVideoFrameCallback) {
+    status.textContent = "Please use an updated Chrome browser!";
+    return;
+  }
+
+  if (!window.MediaRecorder ||
+      !outputCanvas.captureStream) {
+    status.textContent = "Video recording is not supported!";
+    return;
+  }
+
+  if (isProcessing) return;
+
+  isProcessing = true;
+  removeBtn.disabled = true;
 
   outputCanvas.width = preview.videoWidth;
   outputCanvas.height = preview.videoHeight;
+  outputCanvas.style.display = "block";
 
-  segmenter.segmentForVideo(
-    preview,
-    performance.now(),
-    (result) => {
-      const mask = result.categoryMask;
+  recordedChunks = [];
 
-      if (!mask) {
-        status.textContent = "AI mask not found!";
-        return;
-      }
+  const mimeType =
+    MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : "video/webm";
 
-      const maskData = mask.getAsUint8Array();
-      const counts = {};
+  const videoStream = outputCanvas.captureStream(24);
 
-for (let i = 0; i < maskData.length; i++) {
-  const value = maskData[i];
-  counts[value] = (counts[value] || 0) + 1;
-}
+  mediaRecorder = new MediaRecorder(videoStream, {
+    mimeType: mimeType
+  });
 
-console.log("Mask values:", counts);
-      status.textContent =
-  "Mask Report: " + JSON.stringify(counts);
-console.log("AI labels:", segmenter.getLabels());
-      const maskCanvas = document.createElement("canvas");
-
-      maskCanvas.width = mask.width;
-      maskCanvas.height = mask.height;
-
-      const maskCtx = maskCanvas.getContext("2d");
-      const imageData = maskCtx.createImageData(
-        mask.width,
-        mask.height
-      );
-
-      for (let i = 0; i < maskData.length; i++) {
-        const p = i * 4;
-        imageData.data[p] = 255;
-        imageData.data[p + 1] = 255;
-        imageData.data[p + 2] = 255;
-        imageData.data[p + 3] = maskData[i] === 0 ? 255 : 0;
-      }
-
-      maskCtx.putImageData(imageData, 0, 0);
-
-      ctx.drawImage(
-        preview,
-        0,
-        0,
-        outputCanvas.width,
-        outputCanvas.height
-      );
-
-      ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(
-        maskCanvas,
-        0,
-        0,
-        outputCanvas.width,
-        outputCanvas.height
-      );
-
-      ctx.globalCompositeOperation = "source-over";
-      outputCanvas.style.display = "block";
-
-      status.textContent =
-  "First frame processed! Mask: " + JSON.stringify(counts);
+  mediaRecorder.ondataavailable = (event) => {
+    if (event.data.size > 0) {
+      recordedChunks.push(event.data);
     }
-  );
+  };
+
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(recordedChunks, {
+      type: "video/webm"
+    });
+
+    const downloadURL = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = downloadURL;
+    link.download = "background-removed.webm";
+    link.textContent = "Download Processed Video";
+    link.style.display = "block";
+    link.style.margin = "20px 0";
+    link.style.textAlign = "center";
+
+    outputCanvas.insertAdjacentElement("afterend", link);
+
+    status.textContent = "Video processing completed!";
+    removeBtn.disabled = false;
+    isProcessing = false;
+
+    videoStream.getTracks().forEach(track => track.stop());
+  };
+
+  const maskCanvas = document.createElement("canvas");
+  const maskCtx = maskCanvas.getContext("2d");
+
+  mediaRecorder.start();
+
+  preview.currentTime = 0;
+
+  preview.addEventListener("ended", () => {
+    if (mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+  }, { once: true });
+
+  try {
+    await preview.play();
+
+    function processFrame(now) {
+      if (!isProcessing || preview.ended) return;
+
+      segmenter.segmentForVideo(
+        preview,
+        now,
+        (result) => {
+          const mask = result.categoryMask;
+
+          if (!mask) {
+            status.textContent = "AI mask not found!";
+            return;
+          }
+
+          maskCanvas.width = mask.width;
+          maskCanvas.height = mask.height;
+
+          const maskData = mask.getAsUint8Array();
+          const imageData = maskCtx.createImageData(
+            mask.width,
+            mask.height
+          );
+
+          for (let i = 0; i < maskData.length; i++) {
+            const p = i * 4;
+
+            imageData.data[p] = 255;
+            imageData.data[p + 1] = 255;
+            imageData.data[p + 2] = 255;
+            imageData.data[p + 3] =
+              maskData[i] === 0 ? 255 : 0;
+          }
+
+          maskCtx.putImageData(imageData, 0, 0);
+
+          ctx.clearRect(
+            0, 0,
+            outputCanvas.width,
+            outputCanvas.height
+          );
+
+          ctx.drawImage(
+            preview, 0, 0,
+            outputCanvas.width,
+            outputCanvas.height
+          );
+
+          ctx.globalCompositeOperation = "destination-in";
+
+          ctx.drawImage(
+            maskCanvas, 0, 0,
+            outputCanvas.width,
+            outputCanvas.height
+          );
+
+          ctx.globalCompositeOperation = "source-over";
+
+          status.textContent =
+            "Processing video: " +
+            Math.round(preview.currentTime / preview.duration * 100) +
+            "%";
+
+          if (!preview.ended && isProcessing) {
+            preview.requestVideoFrameCallback(processFrame);
+          }
+        }
+      );
+    }
+
+    preview.requestVideoFrameCallback(processFrame);
+
+  } catch (error) {
+    status.textContent = "Processing error: " + error.message;
+
+    if (mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+  }
 });
   
 async function loadAI() {
