@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Images to PDF - SmartTools Hub</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#f3f7ff;
+  color:#172554;
+}
+.container{
+  max-width:650px;
+  margin:30px auto;
+  background:white;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 4px 20px #0001;
+}
+h1{
+  text-align:center;
+  color:#1769e0;
+}
+p{
+  text-align:center;
+  color:#64748b;
+}
+  label{
+  display:block;
+  margin-bottom:10px;
+  font-weight:bold;
+}
+input{
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  margin-top:8px;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:9px;
+  background:#1769e0;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{
+  background:#94a3b8;
+}
+#status{
+  margin-top:18px;
+  text-align:center;
+}
+  #preview{
+  margin-top:20px;
+}
+.preview-image{
+  width:100%;
+  max-width:150px;
+  margin:8px;
+  border-radius:8px;
+  border:1px solid #cbd5e1;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Images to PDF</h1>
+
+<p>Convert multiple images into one PDF file online</p>
+
+<label>
+Choose Images
+<input
+  type="file"
+  id="imageFiles"
+  accept="image/jpeg,image/png,image/webp"
+  multiple
+>
+</label>
+
+<br><br>
+
+<button id="convertBtn">
+Convert Images to PDF
+</button>
+
+<p id="status">
+Choose images to get started.
+</p>
+
+<div id="preview"></div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<script>
+  const imageFiles = document.getElementById("imageFiles");
+const convertBtn = document.getElementById("convertBtn");
+const status = document.getElementById("status");
+const preview = document.getElementById("preview");
+
+let selectedImages = [];
+
+imageFiles.addEventListener("change", () => {
+
+  selectedImages = Array.from(imageFiles.files);
+
+  preview.innerHTML = "";
+
+  if (selectedImages.length === 0) {
+    status.textContent = "Please choose images.";
+    return;
+  }
+
+  status.textContent =
+    selectedImages.length + " image(s) selected.";
+
+  selectedImages.forEach((file) => {
+
+    const imageURL = URL.createObjectURL(file);
+
+    const img = document.createElement("img");
+
+    img.src = imageURL;
+    img.className = "preview-image";
+
+    preview.appendChild(img);
+
+  });
+
+});
+  convertBtn.addEventListener("click", async () => {
+
+  if (selectedImages.length === 0) {
+    status.textContent = "Please select images first.";
+    return;
+  }
+
+  try {
+    convertBtn.disabled = true;
+    status.textContent = "Creating PDF...";
+
+    const pdfDoc = await PDFLib.PDFDocument.create();
+
+    for (let i = 0; i < selectedImages.length; i++) {
+
+      status.textContent =
+        "Adding image " + (i + 1) +
+        " of " + selectedImages.length + "...";
+
+      const file = selectedImages[i];
+
+      const imageBytes = await file.arrayBuffer();
+
+      let embeddedImage;
+            if (file.type === "image/jpeg") {
+        embeddedImage = await pdfDoc.embedJpg(imageBytes);
+
+      } else if (file.type === "image/png") {
+        embeddedImage = await pdfDoc.embedPng(imageBytes);
+
+      } else if (file.type === "image/webp") {
+
+        const imageURL = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.src = imageURL;
+
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = reject;
+        });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+
+        const pngBlob = await new Promise(resolve => {
+          canvas.toBlob(resolve, "image/png");
+        });
+
+        URL.revokeObjectURL(imageURL);
+
+        const pngBytes = await pngBlob.arrayBuffer();
+        embeddedImage = await pdfDoc.embedPng(pngBytes);
+
+      }
+            else {
+        throw new Error("Unsupported image format.");
+      }
+
+      const page = pdfDoc.addPage([
+        embeddedImage.width,
+        embeddedImage.height
+      ]);
+
+      page.drawImage(embeddedImage, {
+        x: 0,
+        y: 0,
+        width: embeddedImage.width,
+        height: embeddedImage.height
+      });
+
+    }
+
+    const pdfBytes = await pdfDoc.save();
+
+    const blob = new Blob([pdfBytes], {
+      type: "application/pdf"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "images.pdf";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+    status.textContent =
+      "PDF created successfully! Download started.";
+      } catch (error) {
+
+    console.error(error);
+
+    status.textContent =
+      "PDF creation failed: " + error.message;
+
+  } finally {
+
+    convertBtn.disabled = false;
+
+  }
+
+});
+</script>
+</body>
+</html>
