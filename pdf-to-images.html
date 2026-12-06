@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF to Images - SmartTools Hub</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#f3f7ff;
+  color:#172554;
+}
+.container{
+  max-width:650px;
+  margin:30px auto;
+  background:white;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 4px 20px #0001;
+}
+h1{
+  text-align:center;
+  color:#1769e0;
+}
+p{
+  text-align:center;
+  color:#64748b;
+}
+  label{
+  display:block;
+  margin-bottom:10px;
+  font-weight:bold;
+}
+input{
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  margin-top:8px;
+}
+button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:9px;
+  background:#1769e0;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{
+  background:#94a3b8;
+}
+#status{
+  margin-top:18px;
+  text-align:center;
+}
+#output{
+  margin-top:20px;
+}
+.download-link{
+  display:block;
+  padding:12px;
+  margin:10px 0;
+  background:#eaf2ff;
+  color:#1769e0;
+  border-radius:8px;
+  text-align:center;
+  text-decoration:none;
+  font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>PDF to Images</h1>
+
+<p>Convert PDF pages into JPG images online</p>
+
+<label>
+Choose PDF File
+<input type="file" id="pdfFile" accept="application/pdf">
+</label>
+
+<br><br>
+
+<button id="convertBtn">Convert PDF to Images</button>
+
+<p id="status">Choose a PDF file to get started.</p>
+
+<div id="output"></div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const pdfFile = document.getElementById("pdfFile");
+const convertBtn = document.getElementById("convertBtn");
+const status = document.getElementById("status");
+const output = document.getElementById("output");
+
+let selectedFile = null;
+
+pdfFile.addEventListener("change", () => {
+  selectedFile = pdfFile.files[0];
+
+  output.innerHTML = "";
+
+  if (selectedFile) {
+    status.textContent =
+      "PDF selected: " + selectedFile.name;
+  }
+});
+  convertBtn.addEventListener("click", async () => {
+
+  if (!selectedFile) {
+    status.textContent = "Please select a PDF file first.";
+    return;
+  }
+
+  try {
+    convertBtn.disabled = true;
+    output.innerHTML = "";
+    status.textContent = "Loading PDF...";
+
+    const arrayBuffer = await selectedFile.arrayBuffer();
+
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(arrayBuffer)
+    }).promise;
+
+    status.textContent =
+      "Converting " + pdf.numPages + " pages...";
+        for (let i = 1; i <= pdf.numPages; i++) {
+
+      status.textContent =
+        "Converting page " + i + " of " + pdf.numPages + "...";
+
+      const page = await pdf.getPage(i);
+
+      const viewport = page.getViewport({
+        scale: 1.5
+      });
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({
+        canvasContext: context,
+        viewport: viewport
+      }).promise;
+
+      const imageURL = canvas.toDataURL("image/jpeg", 0.90);
+
+      const link = document.createElement("a");
+      link.href = imageURL;
+      link.download = "page-" + i + ".jpg";
+      link.className = "download-link";
+      link.textContent = "Download Page " + i + " (JPG)";
+
+      output.appendChild(link);
+
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+        status.textContent =
+      "PDF converted successfully! Download your images below.";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent =
+      "Conversion failed: " + error.message;
+
+  } finally {
+    convertBtn.disabled = false;
+  }
+
+});
+</script>
+</body>
+</html>
