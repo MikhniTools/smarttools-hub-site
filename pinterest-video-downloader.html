@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Pinterest Video Saver - SmartTools Hub</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#f3f7ff;
+  color:#172554;
+}
+
+.container{
+  max-width:650px;
+  margin:50px auto;
+  padding:25px;
+  background:white;
+  border-radius:16px;
+  box-shadow:0 4px 20px #0001;
+}
+
+h1{
+  text-align:center;
+  color:#1769e0;
+}
+
+p{
+  text-align:center;
+  color:#64748b;
+}
+
+input{
+  width:100%;
+  padding:15px;
+  margin-top:15px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font-size:15px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:15px;
+  border:0;
+  border-radius:9px;
+  background:#1769e0;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+#status{
+  margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Pinterest Video Saver</h1>
+
+<p>Paste your Pinterest video link below</p>
+
+<input
+type="url"
+id="pinUrl"
+placeholder="Paste Pinterest video URL here..."
+>
+
+<button id="checkBtn">
+Check Pinterest Link
+</button>
+
+<p id="status">
+Ready to check your Pinterest link.
+</p>
+
+</div>
+<script>
+const pinUrl = document.getElementById("pinUrl");
+const checkBtn = document.getElementById("checkBtn");
+const status = document.getElementById("status");
+
+checkBtn.addEventListener("click", () => {
+  const url = pinUrl.value.trim();
+
+  if (!url) {
+    status.textContent = "Please paste a Pinterest link first.";
+    return;
+  }
+
+  try {
+    const link = new URL(url);
+
+    if (
+      link.hostname === "pinterest.com" ||
+      link.hostname.endsWith(".pinterest.com") ||
+      link.hostname === "pin.it"
+    ) {
+      status.textContent =
+        "Pinterest link detected. Open the Pin and check whether the creator has enabled Download.";
+      window.open(link.href, "_blank");
+    } else {
+      status.textContent = "Please enter a valid Pinterest link.";
+    }
+  } catch (error) {
+    status.textContent = "Invalid link. Please check the URL.";
+  }
+});
+</script>
+
+</body>
+</html>
