@@ -120,7 +120,6 @@ const preview = document.getElementById("preview");
 
 checkBtn.addEventListener("click", () => {
   const url = pinUrl.value.trim();
-
   preview.innerHTML = "";
 
   if (!url) {
@@ -135,11 +134,24 @@ checkBtn.addEventListener("click", () => {
       link.hostname === "pinterest.com" ||
       link.hostname.endsWith(".pinterest.com");
 
+    const isShortLink = link.hostname === "pin.it";
+
+    if (!validHost && !isShortLink) {
+      status.textContent = "Please enter a valid Pinterest link.";
+      return;
+    }
+
+    if (isShortLink) {
+      status.textContent =
+        "Short Pinterest link detected. Opening the original Pin...";
+      window.open(link.href, "_blank");
+      return;
+    }
+
     const pinMatch = link.pathname.match(/\/pin\/(\d+)/);
 
-    if (!validHost || !pinMatch) {
-      status.textContent =
-        "Please use a full Pinterest Pin URL.";
+    if (!pinMatch) {
+      status.textContent = "Please use a valid Pinterest Pin URL.";
       return;
     }
 
@@ -148,7 +160,6 @@ checkBtn.addEventListener("click", () => {
     status.textContent = "Loading Pinterest Pin preview...";
 
     const iframe = document.createElement("iframe");
-
     iframe.src =
       "https://assets.pinterest.com/ext/embed.html?id=" + pinId;
 
