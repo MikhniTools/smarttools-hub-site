@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HTML Formatter - SmartTools Hub</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#f3f7ff;
+  color:#172554;
+}
+
+.container{
+  max-width:800px;
+  margin:30px auto;
+  background:white;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 4px 20px #0001;
+}
+
+h1{
+  text-align:center;
+  color:#1769e0;
+}
+
+p{
+  text-align:center;
+  color:#64748b;
+}
+  textarea{
+  width:100%;
+  min-height:220px;
+  padding:15px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-family:monospace;
+  font-size:14px;
+  resize:vertical;
+  background:#f8fafc;
+  color:#172554;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:15px;
+  border:0;
+  border-radius:9px;
+  background:#1769e0;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#1256bd;
+}
+
+#status{
+  margin-top:15px;
+  text-align:center;
+}
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>HTML Formatter</h1>
+
+<p>Format and beautify your HTML code online</p>
+
+<textarea id="inputCode" placeholder="Paste your HTML code here..."></textarea>
+
+<button id="formatBtn">
+Format HTML
+</button>
+
+<textarea id="outputCode" placeholder="Formatted HTML will appear here..." readonly></textarea>
+
+<button id="copyBtn">
+Copy Formatted HTML
+</button>
+
+<p id="status">Ready to format your HTML code.</p>
+
+</div>
+<script>
+
+const inputCode = document.getElementById("inputCode");
+const outputCode = document.getElementById("outputCode");
+const formatBtn = document.getElementById("formatBtn");
+const copyBtn = document.getElementById("copyBtn");
+const status = document.getElementById("status");
+
+function formatHTML(html) {
+
+  const tokens = html.match(
+    /<!--[\s\S]*?-->|<!DOCTYPE[^>]*>|<\/?[^>]+>|[^<]+/gi
+  ) || [];
+
+  let result = "";
+  let indent = 0;
+
+  const voidTags = [
+    "area", "base", "br", "col", "embed",
+    "hr", "img", "input", "link", "meta",
+    "param", "source", "track", "wbr"
+  ];
+
+  tokens.forEach(token => {
+
+    token = token.trim();
+
+    if (!token) return;
+
+    if (token.startsWith("</")) {
+      indent = Math.max(0, indent - 1);
+    }
+
+    result += "  ".repeat(indent) + token + "\n";
+
+    if (
+      token.startsWith("<") &&
+      !token.startsWith("</") &&
+      !token.startsWith("<!") &&
+      !token.endsWith("/>")
+    ) {
+
+      const tagName = token
+        .match(/^<([a-zA-Z0-9-]+)/);
+
+      if (
+        tagName &&
+        !voidTags.includes(tagName[1].toLowerCase())
+      ) {
+        indent++;
+      }
+
+    }
+
+  });
+
+  return result.trim();
+}
+  formatBtn.addEventListener("click", () => {
+
+  const html = inputCode.value.trim();
+
+  if (!html) {
+    status.textContent = "Please enter HTML code first.";
+    return;
+  }
+
+  try {
+    outputCode.value = formatHTML(html);
+
+    status.textContent =
+      "HTML formatted successfully!";
+
+  } catch (error) {
+
+    status.textContent =
+      "Formatting failed: " + error.message;
+
+  }
+
+});
+
+copyBtn.addEventListener("click", async () => {
+
+  if (!outputCode.value) {
+    status.textContent = "Please format HTML first.";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(outputCode.value);
+
+    status.textContent = "HTML copied successfully!";
+
+  } catch (error) {
+
+    status.textContent =
+      "Copy failed. Please copy manually.";
+
+  }
+
+});
+
+</script>
+</body>
+</html>
