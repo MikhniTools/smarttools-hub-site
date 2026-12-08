@@ -1,15 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Pinterest Video Saver - SmartTools Hub</title>
 
 <style>
-*{
-  box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 body{
   margin:0;
@@ -21,7 +19,7 @@ body{
 
 .container{
   max-width:650px;
-  margin:50px auto;
+  margin:40px auto;
   padding:25px;
   background:white;
   border-radius:16px;
@@ -63,15 +61,33 @@ button{
 #status{
   margin-top:20px;
 }
+
+#preview{
+  margin-top:20px;
+  text-align:center;
+}
+
+#preview iframe{
+  width:100%;
+  max-width:400px;
+  height:550px;
+  border:0;
+}
+
+.note{
+  font-size:13px;
+  line-height:1.6;
+}
 </style>
 </head>
+
 <body>
 
 <div class="container">
 
 <h1>Pinterest Video Saver</h1>
 
-<p>Paste your Pinterest video link below</p>
+<p>Paste your Pinterest Pin link below</p>
 
 <input
 type="url"
@@ -80,21 +96,32 @@ placeholder="Paste Pinterest video URL here..."
 >
 
 <button id="checkBtn">
-Check Pinterest Link
+Load Video Preview
 </button>
 
 <p id="status">
-Ready to check your Pinterest link.
+Ready to load your Pinterest Pin.
+</p>
+
+<div id="preview"></div>
+
+<p class="note">
+If Pinterest allows downloading this Pin,
+use its own Download option when available.
 </p>
 
 </div>
+
 <script>
 const pinUrl = document.getElementById("pinUrl");
 const checkBtn = document.getElementById("checkBtn");
 const status = document.getElementById("status");
+const preview = document.getElementById("preview");
 
 checkBtn.addEventListener("click", () => {
   const url = pinUrl.value.trim();
+
+  preview.innerHTML = "";
 
   if (!url) {
     status.textContent = "Please paste a Pinterest link first.";
@@ -104,19 +131,38 @@ checkBtn.addEventListener("click", () => {
   try {
     const link = new URL(url);
 
-    if (
+    const validHost =
       link.hostname === "pinterest.com" ||
-      link.hostname.endsWith(".pinterest.com") ||
-      link.hostname === "pin.it"
-    ) {
+      link.hostname.endsWith(".pinterest.com");
+
+    const pinMatch = link.pathname.match(/\/pin\/(\d+)/);
+
+    if (!validHost || !pinMatch) {
       status.textContent =
-        "Pinterest link detected. Open the Pin and check whether the creator has enabled Download.";
-      window.open(link.href, "_blank");
-    } else {
-      status.textContent = "Please enter a valid Pinterest link.";
+        "Please use a full Pinterest Pin URL.";
+      return;
     }
+
+    const pinId = pinMatch[1];
+
+    status.textContent = "Loading Pinterest Pin preview...";
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src =
+      "https://assets.pinterest.com/ext/embed.html?id=" + pinId;
+
+    iframe.title = "Pinterest Pin Preview";
+    iframe.loading = "lazy";
+    iframe.allowFullscreen = true;
+
+    preview.appendChild(iframe);
+
+    status.textContent =
+      "Pinterest preview requested. Check the Pin below.";
+
   } catch (error) {
-    status.textContent = "Invalid link. Please check the URL.";
+    status.textContent = "Invalid Pinterest link.";
   }
 });
 </script>
