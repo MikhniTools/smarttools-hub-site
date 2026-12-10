@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CSS Minifier - SmartTools Hub</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f3f7ff;
+  color: #172554;
+}
+
+.container {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+
+h1 {
+  text-align: center;
+  color: #1d4ed8;
+}
+
+.description {
+  text-align: center;
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #2563eb;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.secondary {
+  background: #475569;
+}
+
+.secondary:hover {
+  background: #334155;
+}
+
+#status {
+  margin: 15px 0;
+  font-weight: bold;
+  color: #15803d;
+}
+
+.result-box {
+  margin-top: 25px;
+}
+
+footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media(max-width: 500px) {
+  .container {
+    padding: 18px;
+  }
+
+  button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>CSS Minifier</h1>
+
+<p class="description">
+Minify your CSS code and reduce file size easily.
+</p>
+
+<label for="cssInput">Enter CSS Code</label>
+
+<textarea id="cssInput" placeholder="Paste your CSS code here..."></textarea>
+
+<div class="buttons">
+  <button onclick="minifyCSS()">Minify CSS</button>
+  <button class="secondary" onclick="copyResult()">Copy Result</button>
+  <button class="secondary" onclick="clearAll()">Clear All</button>
+</div>
+
+<p id="status">Ready to minify your CSS.</p>
+
+<div class="result-box">
+  <label for="cssOutput">Minified CSS Result</label>
+  <textarea id="cssOutput" placeholder="Your minified CSS will appear here..." readonly></textarea>
+</div>
+
+<footer>
+SmartTools Hub - Free Online CSS Minifier
+</footer>
+
+</div>
+
+<script>
+function minifyCSS() {
+  const input = document.getElementById("cssInput").value;
+  const status = document.getElementById("status");
+  const output = document.getElementById("cssOutput");
+
+  if (!input.trim()) {
+    status.style.color = "#dc2626";
+    status.textContent = "Please enter CSS code first.";
+    output.value = "";
+    return;
+  }
+
+  try {
+    let minified = input
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\s+/g, " ")
+      .replace(/\s*([{}:;,>])\s*/g, "$1")
+      .replace(/;}/g, "}")
+      .trim();
+
+    output.value = minified;
+
+    const originalSize = new Blob([input]).size;
+    const minifiedSize = new Blob([minified]).size;
+    const saved = originalSize > 0
+      ? ((originalSize - minifiedSize) / originalSize * 100).toFixed(1)
+      : 0;
+
+    status.style.color = "#15803d";
+    status.textContent =
+      "CSS minified successfully! Size reduced by " + saved + "%.";
+
+  } catch (error) {
+    status.style.color = "#dc2626";
+    status.textContent = "Unable to minify CSS.";
+  }
+}
+
+function copyResult() {
+  const output = document.getElementById("cssOutput");
+  const status = document.getElementById("status");
+
+  if (!output.value) {
+    status.style.color = "#dc2626";
+    status.textContent = "No result to copy.";
+    return;
+  }
+
+  output.select();
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(output.value)
+      .then(() => {
+        status.style.color = "#15803d";
+        status.textContent = "Minified CSS copied successfully!";
+      })
+      .catch(() => fallbackCopy());
+  } else {
+    fallbackCopy();
+  }
+
+  function fallbackCopy() {
+    try {
+      document.execCommand("copy");
+      status.style.color = "#15803d";
+      status.textContent = "Minified CSS copied successfully!";
+    } catch (error) {
+      status.style.color = "#dc2626";
+      status.textContent = "Copy failed. Please copy manually.";
+    }
+  }
+}
+
+function clearAll() {
+  document.getElementById("cssInput").value = "";
+  document.getElementById("cssOutput").value = "";
+
+  const status = document.getElementById("status");
+  status.style.color = "#15803d";
+  status.textContent = "Ready to minify your CSS.";
+}
+</script>
+
+</body>
+</html>
