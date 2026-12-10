@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>URL Encoder & Decoder - SmartTools Hub</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f3f7ff;
+  color: #172554;
+}
+
+.container {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+
+h1 {
+  text-align: center;
+  color: #1d4ed8;
+}
+
+.description {
+  text-align: center;
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 14px;
+  resize: vertical;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: #2563eb;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.secondary {
+  background: #475569;
+}
+
+.secondary:hover {
+  background: #334155;
+}
+
+#status {
+  margin: 15px 0;
+  font-weight: bold;
+  color: #15803d;
+}
+
+.result-box {
+  margin-top: 25px;
+}
+
+footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media(max-width: 500px) {
+  .container {
+    padding: 18px;
+  }
+
+  button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>URL Encoder & Decoder</h1>
+
+<p class="description">
+Encode and decode URL text easily and safely.
+</p>
+
+<label for="inputText">Enter Text or Encoded URL</label>
+
+<textarea id="inputText" placeholder="Enter your text or encoded URL here..."></textarea>
+
+<div class="buttons">
+  <button onclick="encodeURL()">Encode URL</button>
+  <button onclick="decodeURL()">Decode URL</button>
+  <button class="secondary" onclick="copyResult()">Copy Result</button>
+  <button class="secondary" onclick="clearAll()">Clear All</button>
+</div>
+
+<p id="status">Ready to encode or decode.</p>
+
+<div class="result-box">
+  <label for="outputText">Result</label>
+  <textarea id="outputText" placeholder="Your result will appear here..." readonly></textarea>
+</div>
+
+<footer>
+SmartTools Hub - Free Online URL Encoder & Decoder
+</footer>
+
+</div>
+
+<script>
+function encodeURL() {
+  const input = document.getElementById("inputText").value;
+  const output = document.getElementById("outputText");
+
+  if (!input) {
+    showError("Please enter text first.");
+    return;
+  }
+
+  try {
+    output.value = encodeURIComponent(input);
+    showSuccess("URL encoded successfully!");
+  } catch (error) {
+    showError("Unable to encode this text.");
+  }
+}
+
+function decodeURL() {
+  const input = document.getElementById("inputText").value;
+  const output = document.getElementById("outputText");
+
+  if (!input) {
+    showError("Please enter encoded URL text first.");
+    return;
+  }
+
+  try {
+    output.value = decodeURIComponent(input);
+    showSuccess("URL decoded successfully!");
+  } catch (error) {
+    output.value = "";
+    showError("Invalid encoded URL. Please check your input.");
+  }
+}
+
+function copyResult() {
+  const output = document.getElementById("outputText");
+
+  if (!output.value) {
+    showError("No result to copy.");
+    return;
+  }
+
+  output.select();
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(output.value)
+      .then(() => showSuccess("Result copied successfully!"))
+      .catch(() => fallbackCopy());
+  } else {
+    fallbackCopy();
+  }
+
+  function fallbackCopy() {
+    try {
+      document.execCommand("copy");
+      showSuccess("Result copied successfully!");
+    } catch (error) {
+      showError("Copy failed. Please copy manually.");
+    }
+  }
+}
+
+function clearAll() {
+  document.getElementById("inputText").value = "";
+  document.getElementById("outputText").value = "";
+  showSuccess("Ready to encode or decode.");
+}
+
+function showError(message) {
+  const status = document.getElementById("status");
+  status.style.color = "#dc2626";
+  status.textContent = message;
+}
+
+function showSuccess(message) {
+  const status = document.getElementById("status");
+  status.style.color = "#15803d";
+  status.textContent = message;
+}
+</script>
+
+</body>
+</html>
