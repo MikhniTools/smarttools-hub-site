@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator - SmartTools Hub</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f3f7ff;
+  color: #172554;
+}
+
+.container {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 5px 22px rgba(0,0,0,0.08);
+}
+
+h1 {
+  text-align: center;
+  color: #1d4ed8;
+  margin-top: 0;
+}
+
+p {
+  text-align: center;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  margin: 25px 0 10px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.result {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  background: #eff6ff;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.result h2 {
+  color: #1d4ed8;
+  margin-top: 0;
+}
+
+.age {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.age-box {
+  min-width: 90px;
+  padding: 15px 10px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #bfdbfe;
+}
+
+.age-box strong {
+  display: block;
+  font-size: 28px;
+  color: #1d4ed8;
+}
+
+.age-box span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.error {
+  display: none;
+  margin-top: 15px;
+  color: #dc2626;
+  text-align: center;
+}
+
+.back {
+  display: block;
+  margin-top: 25px;
+  text-align: center;
+  color: #2563eb;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Age Calculator</h1>
+
+<p>Enter your date of birth to calculate your exact age in years, months and days.</p>
+
+<label for="dob">Date of Birth</label>
+<input type="date" id="dob">
+
+<button onclick="calculateAge()">Calculate Age</button>
+
+<div class="error" id="error"></div>
+
+<div class="result" id="result">
+  <h2>Your Exact Age</h2>
+
+  <div class="age">
+    <div class="age-box">
+      <strong id="years">0</strong>
+      <span>Years</span>
+    </div>
+
+    <div class="age-box">
+      <strong id="months">0</strong>
+      <span>Months</span>
+    </div>
+
+    <div class="age-box">
+      <strong id="days">0</strong>
+      <span>Days</span>
+    </div>
+  </div>
+
+  <p id="birthday"></p>
+</div>
+
+<a href="index.html" class="back">← Back to SmartTools Hub</a>
+
+</div>
+
+<script>
+function calculateAge() {
+  const dobInput = document.getElementById("dob").value;
+  const error = document.getElementById("error");
+  const result = document.getElementById("result");
+
+  error.style.display = "none";
+  result.style.display = "none";
+
+  if (!dobInput) {
+    error.textContent = "Please select your date of birth.";
+    error.style.display = "block";
+    return;
+  }
+
+  const [year, month, day] = dobInput.split("-").map(Number);
+
+  const birthDate = new Date(year, month - 1, day);
+  const today = new Date();
+
+  today.setHours(0, 0, 0, 0);
+
+  if (birthDate > today) {
+    error.textContent = "Date of birth cannot be in the future.";
+    error.style.display = "block";
+    return;
+  }
+
+  let years = today.getFullYear() - birthDate.getFullYear();
+  let months = today.getMonth() - birthDate.getMonth();
+  let days = today.getDate() - birthDate.getDate();
+
+  if (days < 0) {
+    months--;
+
+    const previousMonth = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      0
+    );
+
+    days += previousMonth.getDate();
+  }
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  document.getElementById("years").textContent = years;
+  document.getElementById("months").textContent = months;
+  document.getElementById("days").textContent = days;
+
+  const nextBirthday = new Date(
+    today.getFullYear(),
+    birthDate.getMonth(),
+    birthDate.getDate()
+  );
+
+  if (nextBirthday < today) {
+    nextBirthday.setFullYear(today.getFullYear() + 1);
+  }
+
+  const birthdayText =
+    nextBirthday.getDate() + "/" +
+    (nextBirthday.getMonth() + 1) + "/" +
+    nextBirthday.getFullYear();
+
+  document.getElementById("birthday").textContent =
+    "Your next birthday: " + birthdayText;
+
+  result.style.display = "block";
+}
+</script>
+
+</body>
+</html>
