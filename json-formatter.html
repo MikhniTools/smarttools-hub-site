@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Formatter - SmartTools Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#f3f7ff;
+  color:#172554;
+}
+.container{
+  max-width:850px;
+  margin:35px auto;
+  padding:25px;
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 4px 20px #0001;
+}
+h1{text-align:center;color:#1769e0}
+p{text-align:center;color:#64748b;line-height:1.6}
+textarea{
+  width:100%;
+  min-height:220px;
+  padding:15px;
+  margin-top:12px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font:14px monospace;
+  resize:vertical;
+}
+#output{
+  background:#f8fafc;
+  white-space:pre;
+}
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:12px;
+}
+button{
+  padding:13px;
+  border:0;
+  border-radius:8px;
+  background:#1769e0;
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.secondary{background:#475569}
+button:hover{opacity:.9}
+#status{
+  margin-top:15px;
+  text-align:center;
+  font-weight:bold;
+}
+@media(max-width:500px){
+  .container{padding:17px}
+  .buttons{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>JSON Formatter</h1>
+<p>Format, validate and minify your JSON data easily.</p>
+
+<label for="input"><strong>Enter JSON</strong></label>
+<textarea id="input" placeholder='Paste your JSON here...'></textarea>
+
+<div class="buttons">
+<button onclick="formatJSON()">Format JSON</button>
+<button onclick="minifyJSON()">Minify JSON</button>
+</div>
+
+<p id="status">Ready to format your JSON.</p>
+
+<label for="output"><strong>Result</strong></label>
+<textarea id="output" readonly placeholder="Your result will appear here..."></textarea>
+
+<div class="buttons">
+<button onclick="copyResult()">Copy Result</button>
+<button class="secondary" onclick="clearAll()">Clear All</button>
+</div>
+</div>
+
+<script>
+const input = document.getElementById("input");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+
+function formatJSON(){
+  try{
+    const data = JSON.parse(input.value);
+    output.value = JSON.stringify(data,null,2);
+    status.textContent = "Valid JSON! Formatted successfully.";
+    status.style.color = "green";
+  }catch(error){
+    output.value = "";
+    status.textContent = "Invalid JSON: " + error.message;
+    status.style.color = "red";
+  }
+}
+
+function minifyJSON(){
+  try{
+    const data = JSON.parse(input.value);
+    output.value = JSON.stringify(data);
+    status.textContent = "JSON minified successfully.";
+    status.style.color = "green";
+  }catch(error){
+    output.value = "";
+    status.textContent = "Invalid JSON: " + error.message;
+    status.style.color = "red";
+  }
+}
+
+async function copyResult(){
+  if(!output.value){
+    status.textContent = "There is no result to copy.";
+    status.style.color = "red";
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(output.value);
+    status.textContent = "Result copied successfully!";
+    status.style.color = "green";
+  }catch(error){
+    output.select();
+    const copied = document.execCommand("copy");
+    status.textContent = copied
+      ? "Result copied successfully!"
+      : "Please select and copy the result manually.";
+    status.style.color = copied ? "green" : "red";
+  }
+}
+
+function clearAll(){
+  input.value = "";
+  output.value = "";
+  status.textContent = "Ready to format your JSON.";
+  status.style.color = "#64748b";
+}
+</script>
+</body>
+</html>
