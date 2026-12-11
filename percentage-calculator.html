@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Percentage Calculator - SmartTools Hub</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f3f7ff;
+  color: #172554;
+}
+
+.container {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 5px 22px rgba(0,0,0,0.08);
+}
+
+h1 {
+  text-align: center;
+  color: #1d4ed8;
+}
+
+.intro {
+  text-align: center;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.calculator {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+h2 {
+  color: #1d4ed8;
+  font-size: 19px;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 13px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+.result {
+  display: none;
+  margin-top: 15px;
+  padding: 14px;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  display: block;
+  margin-top: 25px;
+  text-align: center;
+  color: #2563eb;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Percentage Calculator</h1>
+
+<p class="intro">
+Calculate percentages, find what percentage one number is of another,
+and calculate percentage increase or decrease.
+</p>
+
+<div class="calculator">
+<h2>1. Find Percentage of a Number</h2>
+
+<label for="percent1">Percentage (%)</label>
+<input type="number" id="percent1" placeholder="e.g. 20" step="any">
+
+<label for="number1">Number</label>
+<input type="number" id="number1" placeholder="e.g. 500" step="any">
+
+<button onclick="calculatePercentage()">Calculate</button>
+
+<div class="result" id="result1"></div>
+</div>
+
+<div class="calculator">
+<h2>2. What Percentage Is One Number of Another?</h2>
+
+<label for="number2">First Number</label>
+<input type="number" id="number2" placeholder="e.g. 50" step="any">
+
+<label for="number3">Second Number (Total)</label>
+<input type="number" id="number3" placeholder="e.g. 200" step="any">
+
+<button onclick="findPercentage()">Calculate</button>
+
+<div class="result" id="result2"></div>
+</div>
+
+<div class="calculator">
+<h2>3. Percentage Increase or Decrease</h2>
+
+<label for="oldValue">Original Value</label>
+<input type="number" id="oldValue" placeholder="e.g. 100" step="any">
+
+<label for="newValue">New Value</label>
+<input type="number" id="newValue" placeholder="e.g. 150" step="any">
+
+<button onclick="calculateChange()">Calculate</button>
+
+<div class="result" id="result3"></div>
+</div>
+
+<a href="index.html" class="back">← Back to SmartTools Hub</a>
+
+</div>
+
+<script>
+function getNumber(id) {
+  const value = document.getElementById(id).value.trim();
+
+  if (value === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+function showResult(id, message) {
+  const box = document.getElementById(id);
+  box.textContent = message;
+  box.style.display = "block";
+}
+
+function calculatePercentage() {
+  const percentage = getNumber("percent1");
+  const number = getNumber("number1");
+
+  if (percentage === null || number === null) {
+    showResult("result1", "Please enter valid numbers in both fields.");
+    return;
+  }
+
+  const result = (percentage / 100) * number;
+
+  showResult(
+    "result1",
+    percentage + "% of " + number + " = " +
+    Number(result.toFixed(8))
+  );
+}
+
+function findPercentage() {
+  const first = getNumber("number2");
+  const total = getNumber("number3");
+
+  if (first === null || total === null) {
+    showResult("result2", "Please enter valid numbers in both fields.");
+    return;
+  }
+
+  if (total === 0) {
+    showResult("result2", "Total number cannot be zero.");
+    return;
+  }
+
+  const result = (first / total) * 100;
+
+  showResult(
+    "result2",
+    first + " is " + Number(result.toFixed(8)) +
+    "% of " + total
+  );
+}
+
+function calculateChange() {
+  const oldValue = getNumber("oldValue");
+  const newValue = getNumber("newValue");
+
+  if (oldValue === null || newValue === null) {
+    showResult("result3", "Please enter valid numbers in both fields.");
+    return;
+  }
+
+  if (oldValue === 0) {
+    showResult("result3", "Original value cannot be zero.");
+    return;
+  }
+
+  const change = ((newValue - oldValue) / Math.abs(oldValue)) * 100;
+  const amount = Math.abs(change);
+  const rounded = Number(amount.toFixed(8));
+
+  if (change > 0) {
+    showResult("result3", "Percentage Increase: " + rounded + "%");
+  } else if (change < 0) {
+    showResult("result3", "Percentage Decrease: " + rounded + "%");
+  } else {
+    showResult("result3", "No percentage change: 0%");
+  }
+}
+</script>
+
+</body>
+</html>
