@@ -7,126 +7,54 @@
 <title>Date Calculator - SmartTools Hub</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;font-family:Arial,sans-serif;
+  background:#f3f7ff;color:#172554
 }
-
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #f3f7ff;
-  color: #172554;
+.container{
+  max-width:650px;margin:35px auto;padding:25px;
+  background:white;border-radius:16px;
+  box-shadow:0 5px 22px rgba(0,0,0,.08)
 }
-
-.container {
-  max-width: 650px;
-  margin: 35px auto;
-  padding: 25px;
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 5px 22px rgba(0,0,0,0.08);
+h1{text-align:center;color:#1d4ed8}
+.intro{text-align:center;color:#64748b;line-height:1.6}
+.calculator{
+  margin-top:25px;padding:20px;background:#f8fafc;
+  border:1px solid #e2e8f0;border-radius:12px
 }
-
-h1 {
-  text-align: center;
-  color: #1d4ed8;
+h2{color:#1d4ed8;font-size:19px;margin-top:0}
+label{display:block;margin:15px 0 8px;font-weight:bold}
+input,select{
+  width:100%;padding:13px;border:1px solid #cbd5e1;
+  border-radius:8px;font-size:16px;background:white
 }
-
-.intro {
-  text-align: center;
-  color: #64748b;
-  line-height: 1.6;
+button{
+  width:100%;margin-top:16px;padding:13px;
+  background:#2563eb;color:white;border:0;
+  border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer
 }
-
-.calculator {
-  margin-top: 25px;
-  padding: 20px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+button:hover{background:#1d4ed8}
+.result{
+  display:none;margin-top:15px;padding:15px;
+  background:#dbeafe;color:#1e40af;border-radius:8px;
+  font-size:16px;line-height:1.8;overflow-wrap:anywhere
 }
-
-h2 {
-  color: #1d4ed8;
-  font-size: 19px;
-  margin-top: 0;
-}
-
-label {
-  display: block;
-  margin: 15px 0 8px;
-  font-weight: bold;
-}
-
-input, select {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 16px;
-  background: white;
-}
-
-button {
-  width: 100%;
-  margin-top: 16px;
-  padding: 13px;
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #1d4ed8;
-}
-
-.result {
-  display: none;
-  margin-top: 15px;
-  padding: 15px;
-  background: #dbeafe;
-  color: #1e40af;
-  border-radius: 8px;
-  font-size: 16px;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-
-.error {
-  display: none;
-  margin-top: 15px;
-  color: #dc2626;
-  text-align: center;
-}
-
-.back {
-  display: block;
-  margin-top: 25px;
-  text-align: center;
-  color: #2563eb;
-  text-decoration: none;
-}
+.error{display:none;margin-top:15px;color:#dc2626;text-align:center}
+.back{display:block;margin-top:25px;text-align:center;color:#2563eb;text-decoration:none}
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <h1>Date Calculator</h1>
-
 <p class="intro">
 Calculate the difference between dates or add and subtract days,
 weeks and months from any date.
 </p>
 
 <div class="calculator">
-
 <h2>1. Date Difference Calculator</h2>
 
 <label for="startDate">Start Date</label>
@@ -136,14 +64,11 @@ weeks and months from any date.
 <input type="date" id="endDate">
 
 <button onclick="calculateDifference()">Calculate Difference</button>
-
 <div class="result" id="differenceResult"></div>
 <div class="error" id="differenceError"></div>
-
 </div>
 
 <div class="calculator">
-
 <h2>2. Add or Subtract Days, Weeks or Months</h2>
 
 <label for="baseDate">Select Date</label>
@@ -151,8 +76,8 @@ weeks and months from any date.
 
 <label for="operation">Choose Operation</label>
 <select id="operation">
-  <option value="add">Add</option>
-  <option value="subtract">Subtract</option>
+<option value="add">Add</option>
+<option value="subtract">Subtract</option>
 </select>
 
 <label for="amount">Enter Number</label>
@@ -160,161 +85,152 @@ weeks and months from any date.
 
 <label for="unit">Select Unit</label>
 <select id="unit">
-  <option value="days">Days</option>
-  <option value="weeks">Weeks</option>
-  <option value="months">Months</option>
+<option value="days">Days</option>
+<option value="weeks">Weeks</option>
+<option value="months">Months</option>
 </select>
 
 <button onclick="calculateDate()">Calculate New Date</button>
-
 <div class="result" id="dateResult"></div>
 <div class="error" id="dateError"></div>
-
 </div>
 
 <a href="index.html" class="back">← Back to SmartTools Hub</a>
-
 </div>
 
 <script>
-function parseDate(value) {
-  if (!value) return null;
+// All calculations use UTC to prevent timezone date errors.
 
-  const parts = value.split("-").map(Number);
-  if (parts.length !== 3) return null;
+function parseDate(value){
+  if(!value) return null;
 
-  const [year, month, day] = parts;
-  const date = new Date(0);
+  const parts=value.split("-").map(Number);
+  if(parts.length!==3) return null;
 
-  date.setFullYear(year, month - 1, day);
-  date.setHours(0, 0, 0, 0);
+  const [year,month,day]=parts;
+  const timestamp=Date.UTC(year,month-1,day);
+  const date=new Date(timestamp);
 
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
-    return null;
-  }
+  if(
+    date.getUTCFullYear()!==year ||
+    date.getUTCMonth()!==month-1 ||
+    date.getUTCDate()!==day
+  ) return null;
 
   return date;
 }
 
-function formatDate(date) {
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC"
+function formatDate(date){
+  return date.toLocaleDateString("en-US",{
+    year:"numeric",
+    month:"long",
+    day:"numeric",
+    timeZone:"UTC"
   });
 }
 
-function dateToUTC(date) {
-  return Date.UTC(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate()
-  );
-}
+function calculateDifference(){
+  const start=parseDate(document.getElementById("startDate").value);
+  const end=parseDate(document.getElementById("endDate").value);
 
-function calculateDifference() {
-  const start = parseDate(document.getElementById("startDate").value);
-  const end = parseDate(document.getElementById("endDate").value);
+  const result=document.getElementById("differenceResult");
+  const error=document.getElementById("differenceError");
 
-  const result = document.getElementById("differenceResult");
-  const error = document.getElementById("differenceError");
+  result.style.display="none";
+  error.style.display="none";
 
-  result.style.display = "none";
-  error.style.display = "none";
-
-  if (!start || !end) {
-    error.textContent = "Please select both dates.";
-    error.style.display = "block";
+  if(!start || !end){
+    error.textContent="Please select both dates.";
+    error.style.display="block";
     return;
   }
 
-  const milliseconds = Math.abs(dateToUTC(end) - dateToUTC(start));
-  const days = milliseconds / 86400000;
-  const weeks = Math.floor(days / 7);
-  const remainingDays = days % 7;
-  const months = days / 30.436875;
+  const days=Math.abs(end.getTime()-start.getTime())/86400000;
+  const weeks=Math.floor(days/7);
+  const remainingDays=days%7;
+  const months=days/30.436875;
 
-  result.innerHTML =
-    "<strong>Date Difference:</strong><br>" +
-    days + " days<br>" +
-    weeks + " weeks and " + remainingDays + " days<br>" +
-    months.toFixed(2) + " approximate months";
+  result.innerHTML=
+    "<strong>Date Difference:</strong><br>"+
+    days+" days<br>"+
+    weeks+" weeks and "+remainingDays+" days<br>"+
+    months.toFixed(2)+" approximate months";
 
-  result.style.display = "block";
+  result.style.display="block";
 }
 
-function addMonths(date, amount) {
-  const result = new Date(date.getTime());
-  const originalDay = result.getDate();
+function addMonths(date,amount){
+  const year=date.getUTCFullYear();
+  const month=date.getUTCMonth();
+  const day=date.getUTCDate();
 
-  result.setDate(1);
-  result.setMonth(result.getMonth() + amount);
+  const targetMonth=month+amount;
+  const firstDay=new Date(Date.UTC(year,targetMonth,1));
 
-  const lastDay = new Date(
-    result.getFullYear(),
-    result.getMonth() + 1,
+  const lastDay=new Date(Date.UTC(
+    firstDay.getUTCFullYear(),
+    firstDay.getUTCMonth()+1,
     0
-  ).getDate();
+  )).getUTCDate();
 
-  result.setDate(Math.min(originalDay, lastDay));
-
-  return result;
+  return new Date(Date.UTC(
+    firstDay.getUTCFullYear(),
+    firstDay.getUTCMonth(),
+    Math.min(day,lastDay)
+  ));
 }
 
-function calculateDate() {
-  const baseDate = parseDate(document.getElementById("baseDate").value);
-  const amountInput = document.getElementById("amount").value.trim();
-  const amount = Number(amountInput);
-  const operation = document.getElementById("operation").value;
-  const unit = document.getElementById("unit").value;
+function calculateDate(){
+  const baseDate=parseDate(document.getElementById("baseDate").value);
+  const amountInput=document.getElementById("amount").value.trim();
+  const amount=Number(amountInput);
+  const operation=document.getElementById("operation").value;
+  const unit=document.getElementById("unit").value;
 
-  const result = document.getElementById("dateResult");
-  const error = document.getElementById("dateError");
+  const result=document.getElementById("dateResult");
+  const error=document.getElementById("dateError");
 
-  result.style.display = "none";
-  error.style.display = "none";
+  result.style.display="none";
+  error.style.display="none";
 
-  if (
+  if(
     !baseDate ||
-    amountInput === "" ||
+    amountInput==="" ||
     !Number.isSafeInteger(amount) ||
-    amount < 0
-  ) {
-    error.textContent = "Please select a date and enter a valid whole number.";
-    error.style.display = "block";
+    amount<0
+  ){
+    error.textContent="Please select a date and enter a valid whole number.";
+    error.style.display="block";
     return;
   }
 
-  const direction = operation === "add" ? 1 : -1;
-  const newDate = new Date(baseDate.getTime());
+  const direction=operation==="add"?1:-1;
+  let newDate;
 
-  if (unit === "days") {
-    newDate.setDate(newDate.getDate() + direction * amount);
-  } else if (unit === "weeks") {
-    newDate.setDate(newDate.getDate() + direction * amount * 7);
-  } else if (unit === "months") {
-    const adjusted = addMonths(newDate, direction * amount);
-    newDate.setTime(adjusted.getTime());
-  }
-
-  if (!Number.isFinite(newDate.getTime())) {
-    error.textContent = "The calculated date is outside the supported range.";
-    error.style.display = "block";
+  if(unit==="days"){
+    newDate=new Date(baseDate.getTime()+direction*amount*86400000);
+  }else if(unit==="weeks"){
+    newDate=new Date(baseDate.getTime()+direction*amount*7*86400000);
+  }else if(unit==="months"){
+    newDate=addMonths(baseDate,direction*amount);
+  }else{
+    error.textContent="Please select a valid unit.";
+    error.style.display="block";
     return;
   }
 
-  result.innerHTML =
-    "<strong>Original Date:</strong> " + formatDate(baseDate) +
-    "<br><strong>New Date:</strong> " + formatDate(newDate);
+  if(!Number.isFinite(newDate.getTime())){
+    error.textContent="The calculated date is outside the supported range.";
+    error.style.display="block";
+    return;
+  }
 
-  result.style.display = "block";
+  result.innerHTML=
+    "<strong>Original Date:</strong> "+formatDate(baseDate)+
+    "<br><strong>New Date:</strong> "+formatDate(newDate);
+
+  result.style.display="block";
 }
 </script>
-
 </body>
 </html>
