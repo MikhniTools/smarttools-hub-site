@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAT Calculator - SmartTools Hub</title>
+<meta name="description" content="Calculate VAT easily. Add VAT to prices or remove VAT and find the original price with our free VAT Calculator.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;padding:20px;color:#222}
+.container{max-width:600px;margin:25px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 3px 15px rgba(0,0,0,.08)}
+h1{text-align:center;color:#2563eb}
+p{text-align:center;color:#666}
+label{display:block;margin-top:16px;font-weight:bold}
+input,select{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+button{width:100%;padding:13px;margin-top:15px;background:#2563eb;color:white;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+button:hover{background:#1d4ed8}
+.secondary{background:#475569}
+.result{display:none;margin-top:25px;padding:18px;background:#eff6ff;border-radius:8px}
+.result h2{color:#2563eb;text-align:center}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #dbeafe}
+.row strong{text-align:right}
+footer{text-align:center;margin-top:25px;color:#777;font-size:13px}
+@media print{
+body{background:white}
+.container{box-shadow:none}
+button{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>VAT Calculator</h1>
+<p>Calculate VAT easily and accurately</p>
+
+<h2>Enter Your Details</h2>
+
+<label>Calculation Type</label>
+<select id="type">
+<option value="add">Add VAT to Price</option>
+<option value="remove">Remove VAT from Price</option>
+</select>
+
+<label>Amount</label>
+<input type="number" id="amount" placeholder="Enter amount" min="0" step="any">
+
+<label>VAT Rate (%)</label>
+<input type="number" id="rate" value="20" min="0" step="any">
+
+<button onclick="calculateVAT()">Calculate VAT</button>
+
+<div class="result" id="result">
+<h2>Calculation Results</h2>
+
+<div class="row"><span>Original Amount</span><strong id="original"></strong></div>
+<div class="row"><span>VAT Amount</span><strong id="vat"></strong></div>
+<div class="row"><span>Final Amount</span><strong id="final"></strong></div>
+
+<button onclick="downloadResults()">Download Results</button>
+<button onclick="window.print()" class="secondary">Print / Save PDF</button>
+<button onclick="location.reload()" class="secondary">Reset Calculator</button>
+</div>
+
+<footer>© 2026 SmartTools Hub - Free Online Tools</footer>
+</div>
+
+<script>
+let resultText="";
+
+function calculateVAT(){
+const amount=parseFloat(document.getElementById("amount").value);
+const rate=parseFloat(document.getElementById("rate").value);
+const type=document.getElementById("type").value;
+
+if(!Number.isFinite(amount)||!Number.isFinite(rate)||amount<0||rate<0){
+alert("Please enter valid positive numbers.");
+return;
+}
+
+let original,vat,finalAmount;
+
+if(type==="add"){
+original=amount;
+vat=amount*rate/100;
+finalAmount=amount+vat;
+}else{
+finalAmount=amount;
+original=amount/(1+rate/100);
+vat=amount-original;
+}
+
+document.getElementById("original").textContent=original.toFixed(2);
+document.getElementById("vat").textContent=vat.toFixed(2);
+document.getElementById("final").textContent=finalAmount.toFixed(2);
+
+document.getElementById("result").style.display="block";
+
+resultText=
+"VAT CALCULATOR\n\n"+
+"Calculation Type: "+(type==="add"?"Add VAT":"Remove VAT")+"\n"+
+"Entered Amount: "+amount.toFixed(2)+"\n"+
+"VAT Rate: "+rate+"%\n\n"+
+"Original Amount: "+original.toFixed(2)+"\n"+
+"VAT Amount: "+vat.toFixed(2)+"\n"+
+"Final Amount: "+finalAmount.toFixed(2);
+}
+
+function downloadResults(){
+if(!resultText){
+alert("Please calculate VAT first.");
+return;
+}
+const file=new Blob([resultText],{type:"text/plain"});
+const link=document.createElement("a");
+link.href=URL.createObjectURL(file);
+link.download="vat-results.txt";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+</script>
+
+</body>
+</html>
