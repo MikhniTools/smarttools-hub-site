@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profit Calculator - SmartTools Hub</title>
+<meta name="description" content="Calculate your business profit, total costs, profit margin and markup easily with our free Profit Calculator.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;color:#222}
+header{background:#2563eb;color:white;text-align:center;padding:25px 15px}
+header h1{margin:0 0 8px}
+header p{margin:0}
+.container{max-width:550px;margin:25px auto;padding:20px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #0001}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{width:100%;padding:14px;background:#2563eb;color:white;border:0;border-radius:7px;font-size:17px;margin-top:20px;cursor:pointer}
+button:hover{background:#174fc4}
+#result{display:none;background:#eff6ff;padding:16px;border-radius:9px;margin-top:20px}
+.result-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #d5e3ff}
+.profit{color:#16803c;font-weight:bold}
+.loss{color:#dc2626;font-weight:bold}
+.error{color:#dc2626;margin-top:12px}
+footer{text-align:center;padding:20px;color:#666;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>Profit Calculator</h1>
+<p>Calculate your business profit easily</p>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>Enter Your Details</h2>
+
+<label>Cost Price (per item)</label>
+<input type="number" id="cost" min="0" step="any" placeholder="Enter cost price">
+
+<label>Selling Price (per item)</label>
+<input type="number" id="selling" min="0" step="any" placeholder="Enter selling price">
+
+<label>Quantity</label>
+<input type="number" id="quantity" min="1" step="1" placeholder="Enter quantity">
+
+<label>Additional Expenses (Total)</label>
+<input type="number" id="expenses" min="0" step="any" value="0" placeholder="Enter extra expenses">
+
+<button onclick="calculateProfit()">Calculate Profit</button>
+<div id="error" class="error"></div>
+
+<div id="result">
+<h2>Calculation Results</h2>
+<div class="result-row"><span>Total Cost</span><strong id="totalCost"></strong></div>
+<div class="result-row"><span>Total Revenue</span><strong id="revenue"></strong></div>
+<div class="result-row"><span>Total Profit / Loss</span><strong id="profit"></strong></div>
+<div class="result-row"><span>Profit Margin</span><strong id="margin"></strong></div>
+<div class="result-row"><span>Markup</span><strong id="markup"></strong></div>
+<div class="result-row"><span>Profit per Item</span><strong id="perItem"></strong></div>
+</div>
+</div>
+</div>
+
+<footer>© 2026 SmartTools Hub - Free Online Tools</footer>
+
+<script>
+function calculateProfit(){
+const cost=Number(document.getElementById("cost").value);
+const selling=Number(document.getElementById("selling").value);
+const quantity=Number(document.getElementById("quantity").value);
+const expenses=Number(document.getElementById("expenses").value);
+const error=document.getElementById("error");
+const result=document.getElementById("result");
+
+error.textContent="";
+result.style.display="none";
+
+if(document.getElementById("cost").value==="" ||
+document.getElementById("selling").value==="" ||
+document.getElementById("quantity").value===""){
+error.textContent="Please fill in all required fields.";
+return;
+}
+
+if(!Number.isFinite(cost)||!Number.isFinite(selling)||
+!Number.isFinite(quantity)||!Number.isFinite(expenses)||
+cost<0||selling<0||quantity<=0||!Number.isInteger(quantity)||expenses<0){
+error.textContent="Please enter valid positive numbers.";
+return;
+}
+
+const totalCost=(cost*quantity)+expenses;
+const revenue=selling*quantity;
+const profit=revenue-totalCost;
+const margin=revenue>0?(profit/revenue)*100:0;
+const markup=totalCost>0?(profit/totalCost)*100:0;
+const perItem=profit/quantity;
+
+function money(value){
+return value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+document.getElementById("totalCost").textContent=money(totalCost);
+document.getElementById("revenue").textContent=money(revenue);
+
+const profitElement=document.getElementById("profit");
+profitElement.textContent=money(profit);
+profitElement.className=profit>=0?"profit":"loss";
+
+document.getElementById("margin").textContent=margin.toFixed(2)+"%";
+document.getElementById("markup").textContent=markup.toFixed(2)+"%";
+document.getElementById("perItem").textContent=money(perItem);
+
+result.style.display="block";
+}
+</script>
+</body>
+</html>
