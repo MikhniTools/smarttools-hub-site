@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Calculator - SmartTools Hub</title>
+<meta name="description" content="Calculate monthly loan payments, total interest and total repayment with our free Loan Calculator.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;padding:20px;color:#222}
+.container{max-width:650px;margin:25px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 3px 15px rgba(0,0,0,.08)}
+h1{text-align:center;color:#2563eb;margin-top:0}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:7px;background:#2563eb;color:#fff;font-size:16px;font-weight:bold;margin-top:18px;cursor:pointer}
+button:hover{background:#1d4ed8}
+.secondary{background:#16a34a}
+.secondary:hover{background:#15803d}
+.reset{background:#64748b}
+.reset:hover{background:#475569}
+#result{display:none;margin-top:22px;padding:18px;background:#eff6ff;border-radius:9px}
+#result h2{color:#2563eb;margin-top:0}
+.result-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #dbeafe}
+.result-row:last-child{border-bottom:0}
+.result-row strong{text-align:right}
+.note{font-size:13px;color:#666;margin-top:18px;line-height:1.6}
+@media(max-width:480px){.container{padding:18px;margin:10px auto}.result-row{font-size:14px}}
+@media print{body{background:#fff;padding:0}.container{box-shadow:none;margin:0;max-width:100%}button{display:none}#result{display:block!important}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Loan Calculator</h1>
+<p class="subtitle">Calculate your monthly loan payment and interest.</p>
+
+<label for="amount">Loan Amount</label>
+<input type="number" id="amount" min="0.01" step="any" placeholder="Enter loan amount">
+
+<label for="rate">Annual Interest Rate (%)</label>
+<input type="number" id="rate" min="0" step="any" placeholder="Enter annual interest rate">
+
+<label for="years">Loan Term (Years)</label>
+<input type="number" id="years" min="0.01" step="any" placeholder="Enter loan term">
+
+<button onclick="calculateLoan()">Calculate Loan</button>
+
+<div id="result">
+<h2>Loan Results</h2>
+<div class="result-row"><span>Loan Amount</span><strong id="principalResult">0.00</strong></div>
+<div class="result-row"><span>Monthly Payment</span><strong id="monthlyResult">0.00</strong></div>
+<div class="result-row"><span>Total Payment</span><strong id="totalResult">0.00</strong></div>
+<div class="result-row"><span>Total Interest</span><strong id="interestResult">0.00</strong></div>
+</div>
+
+<button class="secondary" onclick="downloadResults()">Download Results</button>
+<button onclick="window.print()">Print / Save PDF</button>
+<button class="reset" onclick="resetCalculator()">Reset Calculator</button>
+
+<p class="note">Note: This calculator provides an estimate based on a fixed annual interest rate and monthly repayments. Actual loan payments may vary depending on lender fees and loan terms.</p>
+</div>
+
+<script>
+let lastResults = "";
+
+function calculateLoan(){
+const amount = parseFloat(document.getElementById("amount").value);
+const rate = parseFloat(document.getElementById("rate").value);
+const years = parseFloat(document.getElementById("years").value);
+
+if(!Number.isFinite(amount) || !Number.isFinite(rate) || !Number.isFinite(years) || amount<=0 || rate<0 || years<=0){
+alert("Please enter a valid loan amount, interest rate and loan term.");
+return;
+}
+
+const months = Math.round(years*12);
+const monthlyRate = rate/100/12;
+
+let monthlyPayment;
+if(monthlyRate===0){
+monthlyPayment=amount/months;
+}else{
+const factor=Math.pow(1+monthlyRate,months);
+monthlyPayment=amount*monthlyRate*factor/(factor-1);
+}
+
+const totalPayment=monthlyPayment*months;
+const totalInterest=totalPayment-amount;
+
+const money = n => n.toFixed(2);
+
+document.getElementById("principalResult").textContent=money(amount);
+document.getElementById("monthlyResult").textContent=money(monthlyPayment);
+document.getElementById("totalResult").textContent=money(totalPayment);
+document.getElementById("interestResult").textContent=money(totalInterest);
+
+document.getElementById("result").style.display="block";
+
+lastResults =
+"Loan Calculator Results\n"+
+"-----------------------\n"+
+"Loan Amount: "+money(amount)+"\n"+
+"Annual Interest Rate: "+rate+"%\n"+
+"Loan Term: "+years+" years\n"+
+"Number of Payments: "+months+"\n"+
+"Monthly Payment: "+money(monthlyPayment)+"\n"+
+"Total Payment: "+money(totalPayment)+"\n"+
+"Total Interest: "+money(totalInterest)+"\n";
+
+}
+
+function downloadResults(){
+if(!lastResults){
+alert("Please calculate your loan first.");
+return;
+}
+const blob=new Blob([lastResults],{type:"text/plain"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="loan-calculator-results.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function resetCalculator(){
+document.getElementById("amount").value="";
+document.getElementById("rate").value="";
+document.getElementById("years").value="";
+document.getElementById("result").style.display="none";
+lastResults="";
+}
+</script>
+</body>
+</html>
