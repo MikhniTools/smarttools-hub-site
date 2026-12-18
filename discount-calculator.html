@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discount Calculator - SmartTools Hub</title>
+<meta name="description" content="Calculate discount amount, savings and final price easily with our free Discount Calculator.">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;padding:20px;color:#222}
+.container{max-width:600px;margin:25px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 3px 15px rgba(0,0,0,.08)}
+h1{text-align:center;color:#2563eb}
+p{text-align:center;color:#666}
+label{display:block;margin-top:16px;font-weight:bold}
+input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+button{width:100%;padding:13px;margin-top:15px;background:#2563eb;color:white;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+button:hover{background:#1d4ed8}
+.secondary{background:#475569}
+.result{display:none;margin-top:25px;padding:18px;background:#eff6ff;border-radius:8px}
+.result h2{color:#2563eb;text-align:center}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #dbeafe}
+.row strong{text-align:right}
+footer{text-align:center;margin-top:25px;color:#777;font-size:13px}
+@media print{
+body{background:white}
+.container{box-shadow:none}
+button{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Discount Calculator</h1>
+<p>Calculate your discount and final price easily</p>
+
+<h2>Enter Your Details</h2>
+
+<label>Original Price</label>
+<input type="number" id="price" placeholder="Enter original price" min="0" step="any">
+
+<label>Discount Percentage (%)</label>
+<input type="number" id="discount" placeholder="Enter discount percentage" min="0" max="100" step="any">
+
+<button onclick="calculateDiscount()">Calculate Discount</button>
+
+<div class="result" id="result">
+<h2>Calculation Results</h2>
+
+<div class="row"><span>Original Price</span><strong id="original"></strong></div>
+<div class="row"><span>Discount Amount</span><strong id="saved"></strong></div>
+<div class="row"><span>Final Price</span><strong id="final"></strong></div>
+
+<button onclick="downloadResults()">Download Results</button>
+<button onclick="window.print()" class="secondary">Print / Save PDF</button>
+<button onclick="location.reload()" class="secondary">Reset Calculator</button>
+</div>
+
+<footer>© 2026 SmartTools Hub - Free Online Tools</footer>
+</div>
+
+<script>
+let resultText="";
+
+function calculateDiscount(){
+const price=parseFloat(document.getElementById("price").value);
+const discount=parseFloat(document.getElementById("discount").value);
+
+if(!Number.isFinite(price)||!Number.isFinite(discount)||price<0||discount<0||discount>100){
+alert("Please enter a valid price and discount between 0 and 100.");
+return;
+}
+
+const saved=price*discount/100;
+const finalAmount=price-saved;
+
+document.getElementById("original").textContent=price.toFixed(2);
+document.getElementById("saved").textContent=saved.toFixed(2);
+document.getElementById("final").textContent=finalAmount.toFixed(2);
+
+document.getElementById("result").style.display="block";
+
+resultText=
+"DISCOUNT CALCULATOR\n\n"+
+"Original Price: "+price.toFixed(2)+"\n"+
+"Discount Percentage: "+discount+"%\n\n"+
+"Discount Amount: "+saved.toFixed(2)+"\n"+
+"Final Price: "+finalAmount.toFixed(2);
+}
+
+function downloadResults(){
+if(!resultText){
+alert("Please calculate discount first.");
+return;
+}
+const file=new Blob([resultText],{type:"text/plain"});
+const link=document.createElement("a");
+link.href=URL.createObjectURL(file);
+link.download="discount-results.txt";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+</script>
+
+</body>
+</html>
