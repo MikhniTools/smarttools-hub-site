@@ -59,6 +59,9 @@ footer{text-align:center;padding:20px;color:#666;font-size:14px}
 <div class="result-row"><span>Profit Margin</span><strong id="margin"></strong></div>
 <div class="result-row"><span>Markup</span><strong id="markup"></strong></div>
 <div class="result-row"><span>Profit per Item</span><strong id="perItem"></strong></div>
+  <button onclick="downloadResults()">Download Results</button>
+<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="location.reload()">Reset Calculator</button>
 </div>
 </div>
 </div>
@@ -114,6 +117,27 @@ document.getElementById("markup").textContent=markup.toFixed(2)+"%";
 document.getElementById("perItem").textContent=money(perItem);
 
 result.style.display="block";
+}
+  function downloadResults(){
+const content =
+"PROFIT CALCULATOR\n\n"+
+"Cost Price: "+document.getElementById("cost").value+"\n"+
+"Selling Price: "+document.getElementById("selling").value+"\n"+
+"Quantity: "+document.getElementById("quantity").value+"\n"+
+"Additional Expenses: "+document.getElementById("expenses").value+"\n\n"+
+"Total Cost: "+document.getElementById("totalCost").textContent+"\n"+
+"Total Revenue: "+document.getElementById("revenue").textContent+"\n"+
+"Profit / Loss: "+document.getElementById("profit").textContent+"\n"+
+"Profit Margin: "+document.getElementById("margin").textContent+"\n"+
+"Markup: "+document.getElementById("markup").textContent+"\n"+
+"Profit per Item: "+document.getElementById("perItem").textContent;
+
+const file=new Blob([content],{type:"text/plain"});
+const link=document.createElement("a");
+link.href=URL.createObjectURL(file);
+link.download="profit-results.txt";
+link.click();
+URL.revokeObjectURL(link.href);
 }
 </script>
 </body>
