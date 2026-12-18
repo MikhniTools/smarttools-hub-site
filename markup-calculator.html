@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markup Calculator - SmartTools Hub</title>
+<meta name="description" content="Calculate markup percentage, markup amount, profit and selling price easily with our free Markup Calculator.">
+
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;padding:20px;color:#222}
+.container{max-width:650px;margin:25px auto;background:#fff;padding:25px;border-radius:12px;box-shadow:0 3px 15px rgba(0,0,0,.08)}
+h1{text-align:center;color:#2563eb;margin-top:0}
+.subtitle{text-align:center;color:#666;margin-bottom:25px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:7px;background:#2563eb;color:#fff;font-size:16px;font-weight:bold;margin-top:18px;cursor:pointer}
+button:hover{background:#1d4ed8}
+.secondary{background:#16a34a}
+.secondary:hover{background:#15803d}
+.reset{background:#64748b}
+.reset:hover{background:#475569}
+#result{display:none;margin-top:22px;padding:18px;background:#eff6ff;border-radius:9px}
+#result h2{color:#2563eb;margin-top:0}
+.result-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #dbeafe}
+.result-row:last-child{border-bottom:0}
+.result-row strong{text-align:right}
+.note{font-size:13px;color:#666;margin-top:18px;line-height:1.6}
+@media(max-width:480px){.container{padding:18px;margin:10px auto}.result-row{font-size:14px}}
+@media print{body{background:#fff;padding:0}.container{box-shadow:none;margin:0;max-width:100%}button{display:none}#result{display:block!important}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Markup Calculator</h1>
+<p class="subtitle">Calculate markup amount, selling price and profit.</p>
+
+<label for="cost">Cost Price</label>
+<input type="number" id="cost" min="0.01" step="any" placeholder="Enter cost price">
+
+<label for="markup">Markup Percentage (%)</label>
+<input type="number" id="markup" min="0" step="any" placeholder="Enter markup percentage">
+
+<button onclick="calculateMarkup()">Calculate Markup</button>
+
+<div id="result">
+<h2>Markup Results</h2>
+
+<div class="result-row">
+<span>Cost Price</span>
+<strong id="costResult">0.00</strong>
+</div>
+
+<div class="result-row">
+<span>Markup Percentage</span>
+<strong id="percentageResult">0%</strong>
+</div>
+
+<div class="result-row">
+<span>Markup Amount</span>
+<strong id="markupResult">0.00</strong>
+</div>
+
+<div class="result-row">
+<span>Selling Price</span>
+<strong id="sellingResult">0.00</strong>
+</div>
+
+<div class="result-row">
+<span>Profit</span>
+<strong id="profitResult">0.00</strong>
+</div>
+</div>
+
+<button class="secondary" onclick="downloadResults()">Download Results</button>
+<button onclick="window.print()">Print / Save PDF</button>
+<button class="reset" onclick="resetCalculator()">Reset Calculator</button>
+
+<p class="note">
+Note: Markup is calculated as a percentage of the cost price. Selling price is the cost price plus the markup amount.
+</p>
+
+</div>
+
+<script>
+let lastResults = "";
+
+function calculateMarkup(){
+
+const cost = parseFloat(document.getElementById("cost").value);
+const markup = parseFloat(document.getElementById("markup").value);
+
+if(!Number.isFinite(cost) || !Number.isFinite(markup) || cost<=0 || markup<0){
+alert("Please enter a valid cost price and markup percentage.");
+return;
+}
+
+const markupAmount = cost * markup / 100;
+const sellingPrice = cost + markupAmount;
+const profit = sellingPrice - cost;
+
+const money = n => n.toFixed(2);
+
+document.getElementById("costResult").textContent = money(cost);
+document.getElementById("percentageResult").textContent = markup + "%";
+document.getElementById("markupResult").textContent = money(markupAmount);
+document.getElementById("sellingResult").textContent = money(sellingPrice);
+document.getElementById("profitResult").textContent = money(profit);
+
+document.getElementById("result").style.display = "block";
+
+lastResults =
+"Markup Calculator Results\n"+
+"-------------------------\n"+
+"Cost Price: "+money(cost)+"\n"+
+"Markup Percentage: "+markup+"%\n"+
+"Markup Amount: "+money(markupAmount)+"\n"+
+"Selling Price: "+money(sellingPrice)+"\n"+
+"Profit: "+money(profit)+"\n";
+
+}
+
+function downloadResults(){
+
+if(!lastResults){
+alert("Please calculate markup first.");
+return;
+}
+
+const blob = new Blob([lastResults],{type:"text/plain"});
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+
+a.href = url;
+a.download = "markup-calculator-results.txt";
+a.click();
+
+URL.revokeObjectURL(url);
+}
+
+function resetCalculator(){
+
+document.getElementById("cost").value = "";
+document.getElementById("markup").value = "";
+document.getElementById("result").style.display = "none";
+lastResults = "";
+
+}
+</script>
+
+</body>
+</html>
